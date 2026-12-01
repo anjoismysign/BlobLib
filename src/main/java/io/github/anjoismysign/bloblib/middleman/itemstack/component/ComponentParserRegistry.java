@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,8 +14,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * {@link io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackReader}
  * runs on every item section. Parsers run in registration order, which matters
  * where components overlap: for example, tooltip flags run after the
- * components they hide.
+ * components they hide, and {@code TooltipDisplay} runs last so it adds to
+ * what the flags hid.
  */
+@SuppressWarnings("UnstableApiUsage")
 public final class ComponentParserRegistry {
 
     private static final List<ComponentParser> PARSERS = new CopyOnWriteArrayList<>(List.of(
@@ -40,7 +43,63 @@ public final class ComponentParserRegistry {
             new CustomModelDataComponentParser(),
             new ItemModelComponentParser(),
             new AttributesComponentParser(),
-            new ItemFlagsComponentParser()
+            new AttackRangeComponentParser(),
+            new SwingAnimationComponentParser("AttackAnimation", DataComponentTypes.ATTACK_ANIMATION),
+            new SwingAnimationComponentParser("InteractAnimation", DataComponentTypes.INTERACT_ANIMATION),
+            new BlocksAttacksComponentParser(),
+            new BreakSoundComponentParser(),
+            new BundleContentsComponentParser(),
+            new AdventurePredicateComponentParser("CanBreak", DataComponentTypes.CAN_BREAK),
+            new AdventurePredicateComponentParser("CanPlaceOn", DataComponentTypes.CAN_PLACE_ON),
+            new ChargedProjectilesComponentParser(),
+            new ContainerComponentParser(),
+            new ContainerLootComponentParser(),
+            new DamageResistantComponentParser(),
+            new DamageTypeComponentParser(),
+            new DeathProtectionComponentParser(),
+            new DyeComponentParser(),
+            new DyedColorComponentParser(),
+            new EnchantableComponentParser(),
+            new FireworkExplosionComponentParser(),
+            new FireworksComponentParser(),
+            new InstrumentComponentParser(),
+            new IntangibleProjectileComponentParser(),
+            new JukeboxPlayableComponentParser(),
+            new KineticWeaponComponentParser(),
+            new LodestoneTrackerComponentParser(),
+            new MapIdComponentParser(),
+            new MapDecorationsComponentParser(),
+            new MinimumAttackChargeComponentParser(),
+            new MobVisibilityComponentParser(),
+            new NoteBlockSoundComponentParser(),
+            new OminousBottleAmplifierComponentParser(),
+            new PiercingWeaponComponentParser(),
+            new PotionContentsComponentParser(),
+            new PotionDurationScaleComponentParser(),
+            new ProfileComponentParser(),
+            new ProvidesBannerPatternsComponentParser(),
+            new ProvidesTrimMaterialComponentParser(),
+            new ProvidesPotteryPatternComponentParser(),
+            new RecipesComponentParser(),
+            new RepairableComponentParser(),
+            new StoredEnchantmentsComponentParser(),
+            new SuspiciousStewEffectsComponentParser(),
+            new UseCooldownComponentParser(),
+            new UseEffectsComponentParser(),
+            new UseRemainderComponentParser(),
+            new VillagerFoodComponentParser(),
+            new WeaponComponentParser(),
+            new WritableBookContentComponentParser(),
+            new WrittenBookContentComponentParser(),
+            new BannerPatternsComponentParser(),
+            new BaseColorComponentParser(),
+            new PotDecorationsComponentParser(),
+            new SignTextComponentParser("SignTextFront", DataComponentTypes.SIGN_TEXT_FRONT),
+            new SignTextComponentParser("SignTextBack", DataComponentTypes.SIGN_TEXT_BACK),
+            new WaxedComponentParser(),
+            new SulfurCubeContentComponentParser(),
+            new ItemFlagsComponentParser(),
+            new TooltipDisplayComponentParser()
     ));
 
     private ComponentParserRegistry() {
