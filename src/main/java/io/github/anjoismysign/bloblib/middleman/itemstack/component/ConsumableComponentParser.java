@@ -1,19 +1,28 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
-import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:consumable}: the item can be consumed on use.
- * See {@link ConsumeEffectReader} for the {@code ConsumeEffects} format.
+ * <ul>
+ *     <li>{@code ConsumeSeconds}: time to consume, defaults to 1.6.</li>
+ *     <li>{@code Animation}: NONE, EAT, DRINK, BLOCK, BOW, SPEAR, CROSSBOW,
+ *     SPYGLASS, TOOT_HORN, BRUSH, BUNDLE or TRIDENT. Defaults to EAT.</li>
+ *     <li>{@code Sound}: sound event id, defaults to {@code entity.generic.eat}.</li>
+ *     <li>{@code HasConsumeParticles}: defaults to true.</li>
+ *     <li>{@code ConsumeEffects}: see {@link ConsumeEffectReader}.</li>
+ * </ul>
  * <pre>{@code
  * Consumable:
- *   ConsumeSeconds: 1.6
+ *   ConsumeSeconds: 3.0
  *   Animation: EAT
+ *   Sound: "minecraft:entity.generic.eat"
  *   HasConsumeParticles: true
  *   ConsumeEffects:
  *     Cleanse:
@@ -30,21 +39,18 @@ public final class ConsumableComponentParser implements ComponentParser {
         if (consumableSection == null)
             return;
         var consumable = Consumable.consumable();
-        if (consumableSection.isDouble("ConsumeSeconds"))
-            consumable.consumeSeconds((float) consumableSection.getDouble("ConsumeSeconds"));
+        @Nullable Float consumeSeconds = ParserSupport.getFloat(consumableSection, "ConsumeSeconds");
+        if (consumeSeconds != null)
+            consumable.consumeSeconds(consumeSeconds);
         if (consumableSection.isBoolean("HasConsumeParticles"))
             consumable.hasConsumeParticles(consumableSection.getBoolean("HasConsumeParticles"));
-        if (consumableSection.isString("Animation")) {
-            String animation = consumableSection.getString("Animation");
-            try {
-                consumable.animation(ItemUseAnimation.valueOf(animation));
-            } catch (IllegalArgumentException exception) {
-                throw new ConfigurationFieldException("Consumable.Animation is not a valid ItemUseAnimation");
-            }
-        }
-        ConfigurationSection effectsSection = consumableSection.getConfigurationSection("ConsumeEffects");
-        if (effectsSection != null)
-            consumable.addEffects(ConsumeEffectReader.read(effectsSection));
+        @Nullable String animation = consumableSection.getString("Animation");
+        if (animation != null)
+            consumable.animation(ParserSupport.enumValue(ItemUseAnimation.class, animation, "Consumable.Animation"));
+        @Nullable Key sound = ParserSupport.getKey(consumableSection, "Sound");
+        if (sound != null)
+            consumable.sound(sound);
+        consumable.addEffects(ConsumeEffectReader.read(consumableSection, "ConsumeEffects"));
         builder.consumable(consumable.build());
     }
 }

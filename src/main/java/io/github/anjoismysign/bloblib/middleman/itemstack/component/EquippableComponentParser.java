@@ -5,27 +5,44 @@ import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import io.papermc.paper.registry.tag.Tag;
+import io.papermc.paper.registry.set.RegistryKeySet;
 import io.papermc.paper.registry.tag.TagKey;
 import net.kyori.adventure.key.Key;
-import org.bukkit.Registry;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.EquipmentSlot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
+
 /**
  * {@code minecraft:equippable}: lets the item be equipped in a slot.
+ * <ul>
+ *     <li>{@code EquipmentSlot} (required): HEAD, CHEST, LEGS, FEET, BODY,
+ *     HAND, OFF_HAND or SADDLE. Vanilla names (head, mainhand, offhand...) also work.</li>
+ *     <li>{@code EquipSound}, {@code ShearingSound}: sound event ids.</li>
+ *     <li>{@code AssetId}: equipment model id ({@code assets/<ns>/equipment/<id>.json}).</li>
+ *     <li>{@code CameraOverlay}: overlay texture id.</li>
+ *     <li>{@code AllowedEntities}: an entity id, a list of entity ids, or an entity
+ *     tag ({@code "#minecraft:skeletons"}; a bare tag name still works).</li>
+ *     <li>{@code Dispensable}, {@code Swappable}, {@code DamageOnHurt}: default to
+ *     {@code false} when omitted (unlike vanilla, which defaults them to true).</li>
+ *     <li>{@code EquipOnInteract}, {@code CanBeSheared}: default to {@code false}.</li>
+ * </ul>
  * <pre>{@code
  * Equippable:
  *   EquipmentSlot: HEAD
  *   EquipSound: "minecraft:item.armor.equip_generic"
  *   AssetId: "mypack:crown"
  *   CameraOverlay: "mypack:misc/crown_overlay"
+ *   AllowedEntities: "#minecraft:skeletons"
  *   Dispensable: true
  *   Swappable: true
  *   DamageOnHurt: false
+ *   EquipOnInteract: true
+ *   CanBeSheared: true
+ *   ShearingSound: "minecraft:item.shears.snip"
  * }</pre>
  */
 @SuppressWarnings({"PatternValidation", "UnstableApiUsage"})
@@ -41,42 +58,61 @@ public final class EquippableComponentParser implements ComponentParser {
         @Nullable String equipmentSlot = equippableSection.getString("EquipmentSlot");
         if (equipmentSlot == null)
             throw new ConfigurationFieldException("'" + path + ".EquipmentSlot' field is not valid");
-        EquipmentSlot slot;
-        try {
-            slot = EquipmentSlot.valueOf(equipmentSlot);
-        } catch (IllegalArgumentException exception) {
-            throw new ConfigurationFieldException("'" + path + ".EquipmentSlot' field is not valid");
-        }
-        var equippable = Equippable.equippable(slot);
-        @Nullable String cameraOverlay = equippableSection.getString("CameraOverlay");
+        var equippable = Equippable.equippable(slot(equipmentSlot, path + ".EquipmentSlot"));
+        @Nullable Key cameraOverlay = ParserSupport.getKey(equippableSection, "CameraOverlay");
         if (cameraOverlay != null)
-            equippable.cameraOverlay(splitKey(path + ".CameraOverlay", cameraOverlay));
-        @Nullable String equipSound = equippableSection.getString("EquipSound");
+            equippable.cameraOverlay(cameraOverlay);
+        @Nullable Key equipSound = ParserSupport.getKey(equippableSection, "EquipSound");
         if (equipSound != null)
-            equippable.equipSound(splitKey(path + ".EquipSound", equipSound));
-        @Nullable String assetId = equippableSection.getString("AssetId");
+            equippable.equipSound(equipSound);
+        @Nullable Key assetId = ParserSupport.getKey(equippableSection, "AssetId");
         if (assetId != null)
-            equippable.assetId(splitKey(path + ".AssetId", assetId));
-        @Nullable String allowedEntities = section.getString("AllowedEntities");
-        if (allowedEntities != null) {
-            RegistryKey<EntityType> registryKey = RegistryKey.ENTITY_TYPE;
-            TagKey<EntityType> tagKey = registryKey.tagKey(allowedEntities);
-            Registry<EntityType> registry = RegistryAccess.registryAccess().getRegistry(registryKey);
-            if (!registry.hasTag(tagKey))
-                throw new ConfigurationFieldException("'" + path + ".AllowedEntities' is not valid: " + allowedEntities);
-            Tag<EntityType> tag = registry.getTag(tagKey);
-            equippable.allowedEntities(tag);
-        }
+            equippable.assetId(assetId);
+        @Nullable RegistryKeySet<EntityType> allowedEntities = allowedEntities(equippableSection);
+        // Older files declared AllowedEntities next to Equippable rather than inside it
+        if (allowedEntities == null)
+            allowedEntities = allowedEntities(section);
+        if (allowedEntities != null)
+            equippable.allowedEntities(allowedEntities);
         equippable.damageOnHurt(equippableSection.getBoolean("DamageOnHurt", false));
         equippable.dispensable(equippableSection.getBoolean("Dispensable", false));
         equippable.swappable(equippableSection.getBoolean("Swappable", false));
+        equippable.equipOnInteract(equippableSection.getBoolean("EquipOnInteract", false));
+        equippable.canBeSheared(equippableSection.getBoolean("CanBeSheared", false));
+        @Nullable Key shearingSound = ParserSupport.getKey(equippableSection, "ShearingSound");
+        if (shearingSound != null)
+            equippable.shearSound(shearingSound);
         builder.equippable(equippable.build());
     }
 
-    private static Key splitKey(String path, String value) {
-        String[] split = value.split(":");
-        if (split.length != 2)
-            throw new ConfigurationFieldException("'" + path + "' field is not valid: " + value);
-        return Key.key(split[0], split[1]);
+    @Nullable
+    private static RegistryKeySet<EntityType> allowedEntities(@NotNull ConfigurationSection section) {
+        if (section.isList("AllowedEntities"))
+            return ParserSupport.getKeySet(RegistryKey.ENTITY_TYPE, section, "AllowedEntities");
+        @Nullable String value = section.getString("AllowedEntities");
+        if (value == null)
+            return null;
+        String path = "Equippable.AllowedEntities";
+        if (value.startsWith("#"))
+            return ParserSupport.tag(RegistryKey.ENTITY_TYPE, value, path);
+        // A bare value was historically a tag name; keep that, else treat it as an entity id
+        TagKey<EntityType> tagKey = TagKey.create(RegistryKey.ENTITY_TYPE, ParserSupport.key(value, path));
+        if (RegistryAccess.registryAccess().getRegistry(RegistryKey.ENTITY_TYPE).hasTag(tagKey))
+            return ParserSupport.tag(RegistryKey.ENTITY_TYPE, value, path);
+        return ParserSupport.keySet(RegistryKey.ENTITY_TYPE, value, path);
+    }
+
+    /**
+     * Reads an equipment slot, written as a Bukkit name ({@code OFF_HAND})
+     * or a vanilla name ({@code offhand}).
+     */
+    @NotNull
+    static EquipmentSlot slot(@NotNull String value,
+                              @NotNull String path) {
+        return switch (value.toLowerCase(Locale.ROOT)) {
+            case "mainhand" -> EquipmentSlot.HAND;
+            case "offhand" -> EquipmentSlot.OFF_HAND;
+            default -> ParserSupport.enumValue(EquipmentSlot.class, value, path);
+        };
     }
 }

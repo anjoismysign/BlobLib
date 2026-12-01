@@ -3,6 +3,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.utility.TextColor;
+import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.DamageResistant;
@@ -107,6 +108,49 @@ public final class ItemStackBuilder {
 
     public ItemStackBuilder playerProfile(@NotNull PlayerProfile profile) {
         return skullMeta(skullMeta -> skullMeta.setPlayerProfile(profile));
+    }
+
+    /**
+     * Sets a valued data component on the item being built.
+     *
+     * @param type  the component type
+     * @param value the component value
+     * @return this builder
+     */
+    public <T> ItemStackBuilder data(@NotNull DataComponentType.Valued<T> type, @NotNull T value) {
+        itemStack.setData(type, value);
+        return this;
+    }
+
+    /**
+     * Sets a non-valued (marker) data component on the item being built.
+     *
+     * @param type the component type
+     * @return this builder
+     */
+    public ItemStackBuilder data(@NotNull DataComponentType.NonValued type) {
+        itemStack.setData(type);
+        return this;
+    }
+
+    /**
+     * Removes a data component from the item being built.
+     *
+     * @param type the component type
+     * @return this builder
+     */
+    public ItemStackBuilder unsetData(@NotNull DataComponentType type) {
+        itemStack.unsetData(type);
+        return this;
+    }
+
+    /**
+     * @param type the component type
+     * @return the current value of a valued data component, or null if absent
+     */
+    @Nullable
+    public <T> T getData(@NotNull DataComponentType.Valued<T> type) {
+        return itemStack.getData(type);
     }
 
     public ItemStackBuilder resolvableProfile(@NotNull ResolvableProfile profile) {

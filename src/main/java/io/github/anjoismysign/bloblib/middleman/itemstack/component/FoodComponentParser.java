@@ -4,10 +4,16 @@ import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import io.papermc.paper.datacomponent.item.FoodProperties;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:food}: food stats restored on consumption.
  * Needs {@code Consumable} (or a vanilla food item) to be eaten.
+ * <ul>
+ *     <li>{@code Nutrition}: food points restored, non-negative.</li>
+ *     <li>{@code Saturation}: saturation restored. Whole numbers work too.</li>
+ *     <li>{@code CanAlwaysEat}: edible when not hungry, defaults to false.</li>
+ * </ul>
  * <pre>{@code
  * Food:
  *   Nutrition: 4
@@ -27,8 +33,9 @@ public final class FoodComponentParser implements ComponentParser {
         var properties = FoodProperties.food();
         if (foodSection.isInt("Nutrition"))
             properties.nutrition(foodSection.getInt("Nutrition"));
-        if (foodSection.isDouble("Saturation"))
-            properties.saturation((float) foodSection.getDouble("Saturation"));
+        @Nullable Float saturation = ParserSupport.getFloat(foodSection, "Saturation");
+        if (saturation != null)
+            properties.saturation(saturation);
         if (foodSection.isBoolean("CanAlwaysEat"))
             properties.canAlwaysEat(foodSection.getBoolean("CanAlwaysEat"));
         builder.food(properties.build());

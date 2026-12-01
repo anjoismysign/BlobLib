@@ -2,11 +2,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.papermc.paper.datacomponent.item.consumable.ConsumeEffect;
-import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import io.papermc.paper.registry.TypedKey;
-import io.papermc.paper.registry.set.RegistrySet;
-import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -15,13 +11,21 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Reads consume effects, shared by the components that carry them.
+ * Reads consume effects, shared by {@code Consumable.ConsumeEffects} and
+ * {@code DeathProtection.DeathEffects}.
  * <p>
- * Each child of the effects section is one effect, with a {@code Type} of
- * {@code APPLY_STATUS_EFFECTS}, {@code REMOVE_STATUS_EFFECTS},
- * {@code CLEAR_ALL_STATUS_EFFECTS}, {@code PLAY_SOUND} or {@code TELEPORT_RANDOMLY}.
+ * Each child of the effects section is one effect, with a {@code Type} of:
+ * <ul>
+ *     <li>{@code APPLY_STATUS_EFFECTS} ({@code apply_effects}): {@code Effects}, {@code Probability} (default 1.0)</li>
+ *     <li>{@code REMOVE_STATUS_EFFECTS} ({@code remove_effects}): {@code Effects}, as effect ids or one {@code #tag}</li>
+ *     <li>{@code CLEAR_ALL_STATUS_EFFECTS} ({@code clear_all_effects})</li>
+ *     <li>{@code PLAY_SOUND} ({@code play_sound}): {@code Sound}</li>
+ *     <li>{@code TELEPORT_RANDOMLY} ({@code teleport_randomly}): {@code Diameter} (default 16.0),
+ *     {@code DirectionalParticles} (default true)</li>
+ * </ul>
  * Potion effects are written as
  * {@code "namespace:effect duration amplifier [ambient] [particles] [icon]"}.
  * <pre>{@code
@@ -41,12 +45,27 @@ import java.util.List;
  *   Blink:
  *     Type: TELEPORT_RANDOMLY
  *     Diameter: 16.0
+ *     DirectionalParticles: true
  * }</pre>
  */
 @SuppressWarnings({"PatternValidation", "UnstableApiUsage"})
 public final class ConsumeEffectReader {
 
     private ConsumeEffectReader() {
+    }
+
+    /**
+     * Reads every consume effect declared under {@code path}.
+     *
+     * @param parent the section that holds the effects section
+     * @param path   the effects section path
+     * @return the effects in declaration order, or an empty list if absent
+     */
+    @NotNull
+    public static List<ConsumeEffect> read(@NotNull ConfigurationSection parent,
+                                           @NotNull String path) {
+        ConfigurationSection effectsSection = parent.getConfigurationSection(path);
+        return effectsSection == null ? List.of() : read(effectsSection);
     }
 
     /**
@@ -62,52 +81,51 @@ public final class ConsumeEffectReader {
             ConfigurationSection effectSection = effectsSection.getConfigurationSection(effectName);
             if (effectSection == null)
                 continue;
-            effects.add(read(effectName, effectSection));
+            @Nullable ConsumeEffect effect = read(effectName, effectSection);
+            if (effect != null)
+                effects.add(effect);
         }
         return effects;
     }
 
-    @NotNull
+    @Nullable
     private static ConsumeEffect read(@NotNull String effectName,
                                       @NotNull ConfigurationSection effectSection) {
         String effectType = effectSection.getString("Type");
         if (effectType == null)
             throw new ConfigurationFieldException("ConsumeEffect '" + effectName + "' is missing 'Type' field");
-        switch (effectType.toUpperCase()) {
-            case "APPLY_STATUS_EFFECTS": {
+        String type = effectType.toLowerCase(Locale.ROOT);
+        if (type.startsWith("minecraft:"))
+            type = type.substring("minecraft:".length());
+        switch (type) {
+            case "apply_status_effects", "apply_effects" -> {
                 List<PotionEffect> potionEffects = new ArrayList<>();
                 float probability = (float) effectSection.getDouble("Probability", 1.0);
-                if (effectSection.isList("Effects")) {
-                    for (String effectString : effectSection.getStringList("Effects")) {
-                        potionEffects.add(potionEffect(effectString));
-                    }
+                for (String effectString : effectSection.getStringList("Effects")) {
+                    potionEffects.add(potionEffect(effectString));
                 }
                 return ConsumeEffect.applyStatusEffects(potionEffects, probability);
             }
-            case "REMOVE_STATUS_EFFECTS": {
-                List<TypedKey<PotionEffectType>> list = new ArrayList<>();
-                for (String effectNameStr : effectSection.getStringList("Effects")) {
-                    list.add(TypedKey.create(RegistryKey.MOB_EFFECT, Key.key(effectNameStr)));
-                }
-                return ConsumeEffect.removeEffects(RegistrySet.keySet(RegistryKey.MOB_EFFECT, list));
+            case "remove_status_effects", "remove_effects" -> {
+                var effects = ParserSupport.getKeySet(RegistryKey.MOB_EFFECT, effectSection, "Effects");
+                // Without 'Effects' there is nothing to remove, so no effect is added
+                return effects == null ? null : ConsumeEffect.removeEffects(effects);
             }
-            case "CLEAR_ALL_STATUS_EFFECTS":
+            case "clear_all_status_effects", "clear_all_effects" -> {
                 return ConsumeEffect.clearAllStatusEffects();
-            case "PLAY_SOUND": {
+            }
+            case "play_sound" -> {
                 String sound = effectSection.getString("Sound");
                 if (sound == null)
                     throw new ConfigurationFieldException("PlaySound effect '" + effectName + "' is missing 'Sound' field");
-                String[] split = sound.split(":");
-                if (split.length != 2)
-                    throw new ConfigurationFieldException("Invalid sound format: " + sound);
-                return ConsumeEffect.playSoundConsumeEffect(Key.key(split[0], split[1]));
+                return ConsumeEffect.playSoundConsumeEffect(ParserSupport.key(sound, effectName + ".Sound"));
             }
-            case "TELEPORT_RANDOMLY": {
+            case "teleport_randomly" -> {
                 double diameter = effectSection.getDouble("Diameter", 16.0);
-                return ConsumeEffect.teleportRandomlyEffect((float) diameter);
+                boolean directionalParticles = effectSection.getBoolean("DirectionalParticles", true);
+                return ConsumeEffect.teleportRandomlyEffect((float) diameter, directionalParticles);
             }
-            default:
-                throw new ConfigurationFieldException("Unknown consume effect type: " + effectType);
+            default -> throw new ConfigurationFieldException("Unknown consume effect type: " + effectType);
         }
     }
 
@@ -120,17 +138,10 @@ public final class ConsumeEffectReader {
      */
     @NotNull
     public static PotionEffect potionEffect(@NotNull String effectString) {
-        String[] parts = effectString.split(" ");
+        String[] parts = effectString.trim().split(" +");
         if (parts.length < 3)
             throw new ConfigurationFieldException("Invalid potion effect format: " + effectString);
-        String[] namespacedKey = parts[0].split(":");
-        if (namespacedKey.length < 2)
-            throw new ConfigurationFieldException("Invalid NamespacedKey: " + parts[0]);
-        @Nullable PotionEffectType type = RegistryAccess.registryAccess()
-                .getRegistry(RegistryKey.MOB_EFFECT)
-                .get(Key.key(namespacedKey[0], namespacedKey[1]));
-        if (type == null)
-            throw new ConfigurationFieldException("Invalid potion effect type: " + parts[0]);
+        PotionEffectType type = ParserSupport.registryValue(RegistryKey.MOB_EFFECT, parts[0], effectString);
         try {
             int duration = Integer.parseInt(parts[1]);
             int amplifier = Integer.parseInt(parts[2]);

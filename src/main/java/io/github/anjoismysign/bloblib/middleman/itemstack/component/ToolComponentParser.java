@@ -1,14 +1,12 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
-import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import io.papermc.paper.datacomponent.item.Tool;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import io.papermc.paper.registry.tag.Tag;
+import io.papermc.paper.registry.set.RegistryKeySet;
 import io.papermc.paper.registry.tag.TagKey;
 import net.kyori.adventure.util.TriState;
-import org.bukkit.Registry;
 import org.bukkit.block.BlockType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -16,18 +14,32 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:tool}: mining behaviour.
+ * <ul>
+ *     <li>{@code DefaultMiningSpeed}: defaults to 1.0.</li>
+ *     <li>{@code DamagePerBlock}: durability lost per block, defaults to 1.</li>
+ *     <li>{@code CanDestroyBlocksInCreative}: defaults to true.</li>
+ *     <li>{@code Rules}: checked in order. Each has {@code Blocks} (a block id,
+ *     a list of block ids, or a block tag such as {@code "#minecraft:mineable/pickaxe"};
+ *     a bare tag name still works), and optional {@code Speed} and {@code CorrectForDrops}.</li>
+ * </ul>
  * <pre>{@code
  * Tool:
  *   DefaultMiningSpeed: 1.0
  *   DamagePerBlock: 1
+ *   CanDestroyBlocksInCreative: false
  *   Rules:
  *     Pickaxe:
- *       Blocks: "minecraft:mineable/pickaxe"
+ *       Blocks: "#minecraft:mineable/pickaxe"
  *       Speed: 8.0
  *       CorrectForDrops: true
+ *     Glass:
+ *       Blocks:
+ *         - "minecraft:glass"
+ *         - "minecraft:tinted_glass"
+ *       Speed: 20
  * }</pre>
  */
-@SuppressWarnings({"PatternValidation", "UnstableApiUsage"})
+@SuppressWarnings("UnstableApiUsage")
 public final class ToolComponentParser implements ComponentParser {
 
     @Override
@@ -39,29 +51,44 @@ public final class ToolComponentParser implements ComponentParser {
         var tool = Tool.tool();
         if (toolSection.isInt("DamagePerBlock"))
             tool.damagePerBlock(toolSection.getInt("DamagePerBlock"));
-        if (toolSection.isDouble("DefaultMiningSpeed"))
-            tool.defaultMiningSpeed((float) toolSection.getDouble("DefaultMiningSpeed"));
+        @Nullable Float defaultMiningSpeed = ParserSupport.getFloat(toolSection, "DefaultMiningSpeed");
+        if (defaultMiningSpeed != null)
+            tool.defaultMiningSpeed(defaultMiningSpeed);
+        if (toolSection.isBoolean("CanDestroyBlocksInCreative"))
+            tool.canDestroyBlocksInCreative(toolSection.getBoolean("CanDestroyBlocksInCreative"));
         ConfigurationSection rulesSection = toolSection.getConfigurationSection("Rules");
         if (rulesSection != null) {
             for (String ruleSectionName : rulesSection.getKeys(false)) {
                 ConfigurationSection ruleSection = rulesSection.getConfigurationSection(ruleSectionName);
                 if (ruleSection == null)
                     continue;
-                String path = "Tool." + ruleSectionName;
-                @Nullable String blocks = ruleSection.getString("Blocks");
+                @Nullable RegistryKeySet<BlockType> blocks = blocks(ruleSection, "Tool.Rules." + ruleSectionName + ".Blocks");
                 if (blocks == null)
                     continue;
-                RegistryKey<BlockType> registryKey = RegistryKey.BLOCK;
-                TagKey<BlockType> tagKey = registryKey.tagKey(blocks);
-                Registry<BlockType> registry = RegistryAccess.registryAccess().getRegistry(registryKey);
-                if (!registry.hasTag(tagKey))
-                    throw new ConfigurationFieldException("'" + path + ".Blocks' is not valid: " + blocks);
-                Tag<BlockType> tag = registry.getTag(tagKey);
-                @Nullable Float speed = ruleSection.isDouble("Speed") ? (float) ruleSection.getDouble("Speed") : null;
-                TriState correctForDrops = TriState.byBoolean(ruleSection.getBoolean("CorrectForDrops", false));
-                tool.addRule(Tool.rule(tag, speed, correctForDrops));
+                @Nullable Float speed = ParserSupport.getFloat(ruleSection, "Speed");
+                TriState correctForDrops = ruleSection.isBoolean("CorrectForDrops")
+                        ? TriState.byBoolean(ruleSection.getBoolean("CorrectForDrops"))
+                        : TriState.NOT_SET;
+                tool.addRule(Tool.rule(blocks, speed, correctForDrops));
             }
         }
         builder.tool(tool.build());
+    }
+
+    @Nullable
+    private static RegistryKeySet<BlockType> blocks(@NotNull ConfigurationSection ruleSection,
+                                                    @NotNull String path) {
+        if (ruleSection.isList("Blocks"))
+            return ParserSupport.getKeySet(RegistryKey.BLOCK, ruleSection, "Blocks");
+        @Nullable String value = ruleSection.getString("Blocks");
+        if (value == null)
+            return null;
+        if (value.startsWith("#"))
+            return ParserSupport.tag(RegistryKey.BLOCK, value, path);
+        // A bare value was historically a tag name; keep that, else treat it as a block id
+        TagKey<BlockType> tagKey = TagKey.create(RegistryKey.BLOCK, ParserSupport.key(value, path));
+        if (RegistryAccess.registryAccess().getRegistry(RegistryKey.BLOCK).hasTag(tagKey))
+            return ParserSupport.tag(RegistryKey.BLOCK, value, path);
+        return ParserSupport.keySet(RegistryKey.BLOCK, value, path);
     }
 }
