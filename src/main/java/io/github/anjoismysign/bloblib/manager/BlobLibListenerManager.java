@@ -5,6 +5,7 @@ import io.github.anjoismysign.bloblib.listener.DisplayUnriding;
 import io.github.anjoismysign.bloblib.listener.ItemConsumeUpdateInventory;
 import io.github.anjoismysign.bloblib.listener.ProjectileDamage;
 import io.github.anjoismysign.bloblib.listener.TranslatableAreaWand;
+import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizationListener;
 
 public class BlobLibListenerManager {
     private static BlobLibListenerManager instance;
@@ -26,12 +27,14 @@ public class BlobLibListenerManager {
     private final ItemConsumeUpdateInventory itemConsumeUpdateInventory;
     private final ContentWarningListener contentWarning;
     private final TranslatableAreaWand areaWand;
+    private final AssetCentralizationListener assetCentralization;
 
     private BlobLibListenerManager(BlobLibConfigManager configManager) {
         this.displayUnriding = new DisplayUnriding(configManager);
         this.itemConsumeUpdateInventory = new ItemConsumeUpdateInventory(configManager);
         this.contentWarning = new ContentWarningListener();
         this.areaWand = new TranslatableAreaWand();
+        this.assetCentralization = new AssetCentralizationListener();
 
         new ProjectileDamage();
     }
@@ -40,6 +43,7 @@ public class BlobLibListenerManager {
         displayUnriding.reload();
         itemConsumeUpdateInventory.reload();
         contentWarning.reload();
+        assetCentralization.reload();
     }
 
     public TranslatableAreaWand getAreaWand() {

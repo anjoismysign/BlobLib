@@ -14,6 +14,7 @@ import io.github.anjoismysign.bloblib.scheduler.BukkitPluginOperator;
 import io.github.anjoismysign.bloblib.storage.BlobFileManager;
 import io.github.anjoismysign.bloblib.storage.FileDetachment;
 import io.github.anjoismysign.bloblib.storage.IFileManager;
+import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.utility.ResourceUtil;
 import net.lingala.zip4j.ZipFile;
 import org.apache.commons.io.FileUtils;
@@ -333,6 +334,8 @@ public abstract class ManagerDirector implements IManagerDirector {
         if (debug && successful) {
             logger.info(" asset " + original + " successfully detached");
         }
+        if (isFresh && file.exists())
+            AssetCentralizer.INSTANCE.trackDetached(plugin, file);
         return new FileDetachment(file, isFresh);
     }
 

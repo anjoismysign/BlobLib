@@ -39,6 +39,7 @@ import io.github.anjoismysign.bloblib.placeholderapi.WorldGuardPH;
 import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
 import io.github.anjoismysign.bloblib.psa.BukkitPSA;
+import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.tag.TagSet;
 import io.github.anjoismysign.bloblib.tag.TagSetIO;
 import io.github.anjoismysign.bloblib.translatable.BlobTranslatablePositionable;
@@ -244,6 +245,7 @@ public class BlobLib extends JavaPlugin {
         ContentWarningRegistry.INSTANCE.clear();
 
         configManager.reload();
+        AssetCentralizer.INSTANCE.reload(configManager.isCentralizeAssets());
         listenerManager.reload();
         soundManager.reload();
         tagSetManager.reload();

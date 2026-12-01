@@ -1,8 +1,8 @@
 package io.github.anjoismysign.bloblib.storage;
+
 import io.github.anjoismysign.bloblib.domain.PlayerDecorator;
 import io.github.anjoismysign.bloblib.domain.PlayerDecoratorAware;
 import io.github.anjoismysign.bloblib.profile.ProfiledAccount;
-
 import io.github.anjoismysign.psa.crud.Crudable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

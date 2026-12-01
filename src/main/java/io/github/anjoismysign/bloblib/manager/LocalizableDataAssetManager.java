@@ -6,6 +6,7 @@ import io.github.anjoismysign.bloblib.content.LocaleOverlay;
 import io.github.anjoismysign.bloblib.domain.DataAssetType;
 import io.github.anjoismysign.bloblib.domain.Localizable;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
+import io.github.anjoismysign.bloblib.storage.centralization.LoadedFileRegistry;
 import io.github.anjoismysign.holoworld.asset.DataAsset;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.function.TriFunction;
@@ -111,6 +112,7 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
 
     private final BlobLib plugin;
     private final Logger logger;
+    private final LoadedFileRegistry loadedFiles = new LoadedFileRegistry();
     private Map<String, Set<String>> assets;
     private Map<String, List<String>> duplicates;
     private Map<String, String> keyFirstFile;
@@ -232,6 +234,7 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
         assets = new HashMap<>();
         duplicates = new HashMap<>();
         keyFirstFile = new HashMap<>();
+        loadedFiles.clear();
         loadFiles(assetDirectory);
         duplicates.forEach((identifier, paths) -> logger
                 .warning("Duplicate " + type.name() + ": '" + identifier + "' (found " + paths.size() + " instances)\n" +
@@ -253,6 +256,7 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
 
     public void unload(BlobPlugin plugin) {
         String pluginName = plugin.getName();
+        loadedFiles.release(pluginName);
         @Nullable Set<String> references = this.assets.remove(pluginName);
         if (references == null)
             return;
@@ -273,6 +277,8 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
         for (File file : listOfFiles) {
             if (file.isFile()) {
                 if (file.getName().equals(".DS_Store"))
+                    continue;
+                if (!loadedFiles.claim(file, plugin == null ? null : plugin.getName()))
                     continue;
                 try {
                     if (plugin == null)
@@ -466,8 +472,11 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
 
     public void continueLoadingAssets(BlobPlugin plugin, boolean warnDuplicates, File... files) {
         duplicates.clear();
-        for (File file : files)
+        for (File file : files) {
+            if (!loadedFiles.claim(file, plugin.getName()))
+                continue;
             loadYamlConfiguration(file, plugin);
+        }
         if (warnDuplicates)
             duplicates.forEach((identifier, paths) -> plugin.getLogger()
                     .warning("Duplicate " + type.name() + ": '" + identifier + "' (found " + paths.size() + " instances)\n" +

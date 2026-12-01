@@ -1,7 +1,7 @@
 package io.github.anjoismysign.bloblib.domain;
+
 import io.github.anjoismysign.bloblib.address.Address;
 import io.github.anjoismysign.bloblib.address.AddressDecorator;
-
 import org.bukkit.permissions.Permissible;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionAttachment;

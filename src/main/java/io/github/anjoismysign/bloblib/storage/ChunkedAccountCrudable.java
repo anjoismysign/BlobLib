@@ -1,9 +1,9 @@
 package io.github.anjoismysign.bloblib.storage;
+
 import io.github.anjoismysign.bloblib.domain.PlayerDecorator;
 import io.github.anjoismysign.bloblib.domain.PlayerDecoratorAware;
 import io.github.anjoismysign.bloblib.profile.ProfileView;
 import io.github.anjoismysign.bloblib.profile.ProfiledAccount;
-
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

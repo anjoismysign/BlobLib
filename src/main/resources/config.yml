@@ -1,5 +1,11 @@
 Settings:
   Verbose: false
+  # If true, BlobLib assets (BlobMessage, BlobSound, BlobInventory, TranslatableItem,
+  # TagSet, etc.) that BlobPlugins keep inside their own directories are moved to
+  # plugins/BlobLib and are meant to be handled there from then on.
+  # Moves are tracked in plugins/BlobLib/centralized-assets-index.json so they can be
+  # reverted with '/bloblib centralization revert' after setting this back to false.
+  Centralize-Assets: false
 Listeners:
   TinyListeners:
     Display-Unriding: false

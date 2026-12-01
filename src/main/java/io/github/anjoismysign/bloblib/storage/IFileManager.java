@@ -1,6 +1,6 @@
 package io.github.anjoismysign.bloblib.storage;
-import io.github.anjoismysign.bloblib.domain.DataAssetType;
 
+import io.github.anjoismysign.bloblib.domain.DataAssetType;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;

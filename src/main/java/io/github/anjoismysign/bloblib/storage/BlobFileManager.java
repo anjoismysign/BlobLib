@@ -4,6 +4,7 @@ import io.github.anjoismysign.bloblib.domain.DataAssetType;
 import io.github.anjoismysign.bloblib.manager.BlobPlugin;
 import io.github.anjoismysign.bloblib.manager.Manager;
 import io.github.anjoismysign.bloblib.manager.ManagerDirector;
+import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.utility.ResourceUtil;
 import org.apache.commons.io.FilenameUtils;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -34,6 +35,8 @@ public class BlobFileManager extends Manager implements IFileManager {
     private final File pluginDirectory;
     private final Map<String, File> files = new HashMap<>();
     private final Map<DataAssetType, String> directories = new HashMap<>();
+    private final Map<String, DataAssetType> assetDirectoryKeys = new HashMap<>();
+    private final Map<String, DataAssetType> defaultFileKeys = new HashMap<>();
     private final String lowercased;
 
     /**
@@ -66,6 +69,8 @@ public class BlobFileManager extends Manager implements IFileManager {
         for (DataAssetType assetType : DataAssetType.values()) {
             String key = assetType.getKey();
             directories.put(assetType, key);
+            assetDirectoryKeys.put(key, assetType);
+            defaultFileKeys.put(assetType.getDefaultFileKey(), assetType);
             addFile(key, new File(pluginDirectory.getPath() + assetType.getDirectoryPath()));
             addFile(assetType.getDefaultFileKey(), new File(getDirectory(assetType).getPath() + File.separator + lowercased + assetType.getDefaultFilePath()));
         }
@@ -178,7 +183,30 @@ public class BlobFileManager extends Manager implements IFileManager {
      */
     @Nullable
     private File getFile(String key) {
-        return files.get(key);
+        @Nullable File centralized = centralized(key);
+        return centralized != null ? centralized : files.get(key);
+    }
+
+    /**
+     * If BlobLib's asset centralization is active, asset directories and default
+     * asset files resolve inside BlobLib's directory instead of this plugin's.
+     *
+     * @param key the key of the file
+     * @return the centralized file, null if not centralized
+     */
+    @Nullable
+    private File centralized(String key) {
+        AssetCentralizer centralizer = AssetCentralizer.INSTANCE;
+        if (!centralizer.isActive())
+            return null;
+        @Nullable DataAssetType directoryType = assetDirectoryKeys.get(key);
+        if (directoryType != null && AssetCentralizer.isCentralizable(directoryType))
+            return centralizer.getCentralDirectory(directoryType);
+        @Nullable DataAssetType defaultType = defaultFileKeys.get(key);
+        if (defaultType != null && AssetCentralizer.isCentralizable(defaultType))
+            return new File(centralizer.getCentralDirectory(defaultType),
+                    lowercased + defaultType.getDefaultFilePath());
+        return null;
     }
 
     /**
@@ -189,7 +217,7 @@ public class BlobFileManager extends Manager implements IFileManager {
      * @return the filen, an empty optional if the file is not found
      */
     public Optional<File> searchFile(String key) {
-        return Optional.ofNullable(files.get(key));
+        return Optional.ofNullable(getFile(key));
     }
 
     private void loadFiles(JavaPlugin plugin) {
@@ -201,8 +229,10 @@ public class BlobFileManager extends Manager implements IFileManager {
                     @Nullable File file = getFile(assetType.getDefaultFileKey());
                     Objects.requireNonNull(file, "No default file for DataAssetType: " + assetType.name());
                     file.getParentFile().mkdirs();
-                    file.createNewFile();
+                    boolean isFresh = file.createNewFile();
                     ResourceUtil.updateYml(getDirectory(assetType), File.separator + "temp" + path, path, file, plugin);
+                    if (isFresh && plugin instanceof BlobPlugin blobPlugin)
+                        AssetCentralizer.INSTANCE.trackDetached(blobPlugin, file);
                 }
             }
         } catch ( Throwable throwable ) {

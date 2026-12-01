@@ -14,12 +14,14 @@ import io.github.anjoismysign.bloblib.component.textbubble.TextBubbleComponent;
 import io.github.anjoismysign.bloblib.content.ContentWarningRegistry;
 import io.github.anjoismysign.bloblib.inventory.BlobInventoryTracker;
 import io.github.anjoismysign.bloblib.loot.LootTable;
+import io.github.anjoismysign.bloblib.manager.BlobLibConfigManager;
 import io.github.anjoismysign.bloblib.manager.BlobPlugin;
 import io.github.anjoismysign.bloblib.manager.PluginManager;
 import io.github.anjoismysign.bloblib.message.BlobMessage;
 import io.github.anjoismysign.bloblib.message.BlobSound;
 import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
+import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
 import io.github.anjoismysign.bloblib.translatable.TranslatablePositionable;
 import io.github.anjoismysign.bloblib.updater.PluginUpdater;
@@ -77,6 +79,7 @@ public enum BlobLibCommand {
         blobMessage(bloblib);
         teleport(bloblib);
         warnings(bloblib);
+        centralization(bloblib);
     }
 
     public void reload(@NotNull Command bloblib) {
@@ -145,6 +148,52 @@ public enum BlobLibCommand {
                     .get()
                     .toCommandSender(sender);
 
+        }));
+    }
+
+    public void centralization(@NotNull Command bloblib) {
+        Command command = bloblib.child("centralization");
+        Command revert = command.child("revert");
+        revert.onExecute(((permissionMessenger, args) -> {
+            CommandSender sender = BukkitAdapter.getInstance().of(permissionMessenger);
+            BlobLibConfigManager configManager = BlobLibConfigManager.getInstance();
+            configManager.reload();
+            if (configManager.isCentralizeAssets()) {
+                BlobLibMessageAPI.getInstance()
+                        .getMessage("BlobLib.Centralization-Revert-Disable-First", sender)
+                        .toCommandSender(sender);
+                return;
+            }
+            AssetCentralizer centralizer = AssetCentralizer.INSTANCE;
+            centralizer.reload(false);
+            if (!Files.isRegularFile(centralizer.getIndexPath())) {
+                BlobLibMessageAPI.getInstance()
+                        .getMessage("BlobLib.Centralization-Nothing-To-Revert", sender)
+                        .toCommandSender(sender);
+                return;
+            }
+            AssetCentralizer.Result result = centralizer.revert();
+            if (!result.missing().isEmpty())
+                LOGGER.warning("These centralized assets no longer exist inside plugins/BlobLib and were dropped from the index:\n" +
+                        result.missing().stream().map(s -> "  - " + s).collect(Collectors.joining("\n")));
+            if (result.blocked()) {
+                LOGGER.severe("Could not revert asset centralization. NO file was moved:\n" +
+                        result.conflicts().stream().map(s -> "  - " + s).collect(Collectors.joining("\n")));
+                BlobLibMessageAPI.getInstance()
+                        .getMessage("BlobLib.Centralization-Revert-Blocked", sender)
+                        .modder()
+                        .replace("%amount%", String.valueOf(result.conflicts().size()))
+                        .get()
+                        .toCommandSender(sender);
+                return;
+            }
+            PLUGIN.reload();
+            BlobLibMessageAPI.getInstance()
+                    .getMessage("BlobLib.Centralization-Reverted", sender)
+                    .modder()
+                    .replace("%amount%", String.valueOf(result.moved()))
+                    .get()
+                    .toCommandSender(sender);
         }));
     }
 

@@ -5,6 +5,24 @@ BlobLib:
     Chat: '&7Saved &l%amount% &7content warnings to &f%path%'
   Content-Warnings-None:
     Chat: '&7There are no content warnings.'
+  Centralized-Assets-Notice:
+    Chat: '&7Asset centralization is enabled. Handle BlobLib assets (BlobMessage, BlobSound,
+      BlobInventory, TranslatableItem, TagSet...) inside &fplugins/BlobLib &7instead of each plugin''s directory.'
+  Centralized-Assets-Blocked:
+    Chat: '&cAsset centralization is enabled but &l%amount% &cfile(s) already exist inside
+      plugins/BlobLib. Nothing was moved, check the console.'
+    BlobSound: System.Alert
+  Centralization-Reverted:
+    Chat: '&7Moved &l%amount% &7asset file(s) back to their plugin directories.'
+    BlobSound: System.Done
+  Centralization-Revert-Blocked:
+    Chat: '&c&l%amount% &cfile(s) already exist at their original location. Nothing was moved, check the console.'
+    BlobSound: System.Alert
+  Centralization-Revert-Disable-First:
+    Chat: '&cSet &fSettings.Centralize-Assets &cto &ffalse &cin BlobLib''s config.yml before reverting.'
+    BlobSound: System.Alert
+  Centralization-Nothing-To-Revert:
+    Chat: '&7There are no centralized assets to revert.'
   Updater-Available:
     Chat: '&7A new version &8(%version%) &7of %randomColor%%plugin% &7is available.
       You may type %randomColor%''/bloblib update %plugin%'''

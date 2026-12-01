@@ -1,6 +1,6 @@
 package io.github.anjoismysign.bloblib.scheduler;
-import io.github.anjoismysign.bloblib.utility.MinecraftTimeUnit;
 
+import io.github.anjoismysign.bloblib.utility.MinecraftTimeUnit;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.Plugin;

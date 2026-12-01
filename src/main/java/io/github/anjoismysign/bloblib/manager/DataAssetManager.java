@@ -3,6 +3,7 @@ package io.github.anjoismysign.bloblib.manager;
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.domain.DataAssetType;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
+import io.github.anjoismysign.bloblib.storage.centralization.LoadedFileRegistry;
 import io.github.anjoismysign.holoworld.asset.DataAsset;
 import org.apache.commons.io.FilenameUtils;
 import org.bukkit.configuration.ConfigurationSection;
@@ -31,6 +32,7 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
 
     private final BlobLib plugin;
     private final Logger logger;
+    private final LoadedFileRegistry loadedFiles = new LoadedFileRegistry();
     private Map<String, Set<String>> pluginAssets;
     private Map<String, List<String>> duplicates;
     private Map<String, String> keyFirstFile;
@@ -80,7 +82,8 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
         pluginAssets = new HashMap<>();
         duplicates = new HashMap<>();
         keyFirstFile = new HashMap<>();
-        loadFiles(assetDirectory);
+        loadedFiles.clear();
+        loadFiles(assetDirectory, null);
         duplicates.forEach((identifier, paths) -> logger
                 .warning("Duplicate " + type.name() + ": '" + identifier + "' (found " + paths.size() + " instances)\n" +
                         paths.stream().map(p -> "  - " + p).collect(Collectors.joining("\n"))));
@@ -95,7 +98,7 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
         File directory = director.getFileManager().getDirectory(type);
         if (directory == null)
             throw new NullPointerException("Directory for " + type.name() + " is null");
-        loadFiles(directory);
+        loadFiles(directory, pluginName);
         duplicates.forEach((identifier, paths) -> plugin.getLogger()
                 .warning("Duplicate " + type.name() + ": '" + identifier + "' (found " + paths.size() + " instances)\n" +
                         paths.stream().map(p -> "  - " + p).collect(Collectors.joining("\n"))));
@@ -104,15 +107,18 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
     public void unload(BlobPlugin plugin) {
         String pluginName = plugin.getName();
         this.pluginAssets.remove(pluginName);
+        loadedFiles.release(pluginName);
     }
 
-    private void loadFiles(File directory) {
+    private void loadFiles(File directory, @Nullable String pluginName) {
         @Nullable File[] listOfFiles = directory.listFiles();
         if (listOfFiles == null)
             return;
         for (File file : listOfFiles) {
             if (file.isFile()) {
                 if (file.getName().equals(".DS_Store"))
+                    continue;
+                if (!loadedFiles.claim(file, pluginName))
                     continue;
                 try {
                     loadYamlConfiguration(file);
@@ -125,7 +131,7 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
                 }
             }
             if (file.isDirectory())
-                loadFiles(file);
+                loadFiles(file, pluginName);
         }
     }
 
@@ -207,8 +213,11 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
 
     public void continueLoadingAssets(BlobPlugin plugin, boolean warnDuplicates, File... files) {
         duplicates.clear();
-        for (File file : files)
+        for (File file : files) {
+            if (!loadedFiles.claim(file, plugin.getName()))
+                continue;
             loadYamlConfiguration(file, plugin);
+        }
         if (warnDuplicates)
             duplicates.forEach((identifier, paths) -> plugin.getLogger()
                     .warning("Duplicate " + type.name() + ": '" + identifier + "' (found " + paths.size() + " instances)\n" +
