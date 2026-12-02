@@ -42,6 +42,7 @@ public class BlobLibConfigManager {
     private boolean verbose;
     private boolean centralizeAssets;
     private boolean cacheAssets;
+    private String resourcePackNamespace;
     private TranslatableRarities rarities;
 
     private static final Path CONFIG_PATH = BlobLib.getInstance().getDataFolder().toPath().resolve("config.yml");
@@ -61,6 +62,12 @@ public class BlobLibConfigManager {
         verbose = settingsSection.getBoolean("Verbose", false);
         centralizeAssets = settingsSection.getBoolean("Centralize-Assets", false);
         cacheAssets = settingsSection.getBoolean("Cache-Assets", true);
+        resourcePackNamespace = settingsSection.getString("Resource-Pack-Namespace", "bloblib");
+        if (!resourcePackNamespace.matches("[a-z0-9_.\\-]+") || resourcePackNamespace.equals("minecraft")) {
+            logger.severe("'Settings.Resource-Pack-Namespace' must be lowercase letters, digits, '_', '-' or '.', " +
+                    "and cannot be 'minecraft'. Using 'bloblib' instead \nAt: " + CONFIG_PATH);
+            resourcePackNamespace = "bloblib";
+        }
         ConfigurationSection localeSection = configDecorator.reloadAndGetSection("Locale");
         if (!localeSection.isString("Console")){
             plugin.getLogger().severe("'Locale.Console' must be a String! \nAt: "+CONFIG_PATH);
@@ -147,6 +154,15 @@ public class BlobLibConfigManager {
      */
     public boolean isCacheAssets() {
         return cacheAssets;
+    }
+
+    /**
+     * The namespace the generated resource pack places its assets in.
+     *
+     * @return 'Settings.Resource-Pack-Namespace', 'bloblib' by default
+     */
+    public String getResourcePackNamespace() {
+        return resourcePackNamespace;
     }
 
     public TranslatableRarities getRarities() {

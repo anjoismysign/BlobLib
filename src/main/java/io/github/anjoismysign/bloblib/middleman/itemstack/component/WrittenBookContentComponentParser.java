@@ -6,9 +6,9 @@ import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.WrittenBookContent;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:written_book_content}: a signed book. {@code Title} (up to 32

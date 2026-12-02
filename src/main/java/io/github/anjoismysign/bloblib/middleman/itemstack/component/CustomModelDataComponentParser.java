@@ -3,15 +3,15 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
+import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.Nullable;
-import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
 
 /**
  * {@code minecraft:custom_model_data}: values read by item model definitions.

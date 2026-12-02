@@ -29,6 +29,14 @@ BlobLib:
   Assets-Convert-Issues:
     Chat: '&c&l%amount% &casset file(s) were skipped or could not be converted, check the console.'
     BlobSound: System.Alert
+  Pack-Built:
+    Chat: '&7Generated the resource pack with &f%models% &7item model(s) and &f%equipment% &7equipment asset(s) at &f%path%'
+    BlobSound: System.Done
+  Pack-Empty:
+    Chat: '&7There is nothing in &fplugins/BlobLib/pack &7to generate a resource pack from.'
+  Pack-Failed:
+    Chat: '&cCould not generate the resource pack, check the console.'
+    BlobSound: System.Alert
   Updater-Available:
     Chat: '&7A new version &8(%version%) &7of %randomColor%%plugin% &7is available.
       You may type %randomColor%''/bloblib update %plugin%'''

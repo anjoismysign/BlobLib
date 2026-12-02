@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Tool;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
@@ -10,10 +11,9 @@ import io.papermc.paper.registry.tag.TagKey;
 import net.kyori.adventure.util.TriState;
 import org.bukkit.block.BlockType;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.bukkit.inventory.ItemStack;
-import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:tool}: mining behaviour.

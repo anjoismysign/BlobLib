@@ -21,6 +21,8 @@ import io.github.anjoismysign.bloblib.message.BlobMessage;
 import io.github.anjoismysign.bloblib.message.BlobSound;
 import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
+import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
+import io.github.anjoismysign.bloblib.resourcepack.ResourcePackGenerator;
 import io.github.anjoismysign.bloblib.storage.AssetConverter;
 import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
@@ -83,6 +85,42 @@ public enum BlobLibCommand {
         warnings(bloblib);
         centralization(bloblib);
         convert(bloblib);
+        pack(bloblib);
+    }
+
+    /**
+     * '/bloblib pack build': reads plugins/BlobLib/pack again and generates
+     * plugins/BlobLib/generated/resourcepack.zip.
+     */
+    public void pack(@NotNull Command bloblib) {
+        Command build = bloblib.child("pack").child("build");
+        build.onExecute(((permissionMessenger, args) -> {
+            CommandSender sender = BukkitAdapter.getInstance().of(permissionMessenger);
+            PackIndex.INSTANCE.scan();
+            ResourcePackGenerator.INSTANCE.build(result -> {
+                if (result.failed()) {
+                    BlobLibMessageAPI.getInstance()
+                            .getMessage("BlobLib.Pack-Failed", sender)
+                            .toCommandSender(sender);
+                    return;
+                }
+                if (result.isEmpty()) {
+                    BlobLibMessageAPI.getInstance()
+                            .getMessage("BlobLib.Pack-Empty", sender)
+                            .toCommandSender(sender);
+                    return;
+                }
+                BlobLibMessageAPI.getInstance()
+                        .getMessage("BlobLib.Pack-Built", sender)
+                        .modder()
+                        .replace("%models%", String.valueOf(result.models()))
+                        .replace("%equipment%", String.valueOf(result.equipment()))
+                        .replace("%path%", String.valueOf(result.zip()))
+                        .replace("%sha1%", String.valueOf(result.sha1()))
+                        .get()
+                        .toCommandSender(sender);
+            });
+        }));
     }
 
     /**

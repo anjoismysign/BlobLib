@@ -5,10 +5,9 @@ import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.item.SwingAnimation;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.bukkit.inventory.ItemStack;
-import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:attack_animation} ({@code AttackAnimation}) and

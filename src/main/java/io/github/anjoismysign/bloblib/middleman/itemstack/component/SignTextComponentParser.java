@@ -7,12 +7,11 @@ import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.item.SignText;
 import org.bukkit.DyeColor;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import org.bukkit.inventory.ItemStack;
-import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:sign_text_front} ({@code SignTextFront}) and

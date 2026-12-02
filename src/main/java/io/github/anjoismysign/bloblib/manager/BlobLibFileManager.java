@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.manager;
 
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.domain.DataAssetType;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 import io.github.anjoismysign.bloblib.storage.IFileManager;
 import io.github.anjoismysign.bloblib.utility.ResourceUtil;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +16,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 /**
  * @author anjoismysign

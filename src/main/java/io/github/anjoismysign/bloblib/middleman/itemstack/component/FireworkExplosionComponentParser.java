@@ -5,11 +5,11 @@ import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.FireworkEffect;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
-import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:firework_explosion}: the explosion of a firework star.

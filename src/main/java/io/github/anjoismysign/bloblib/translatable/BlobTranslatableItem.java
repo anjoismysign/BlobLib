@@ -8,13 +8,13 @@ import io.github.anjoismysign.bloblib.domain.TranslatableRarity;
 import io.github.anjoismysign.bloblib.manager.BlobLibConfigManager;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackModder;
 import io.github.anjoismysign.bloblib.middleman.itemstack.OmniStack;
+import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
@@ -96,12 +96,10 @@ public class BlobTranslatableItem implements TranslatableItem {
             @Nullable ItemMeta itemMeta = itemStack.getItemMeta();
             Objects.requireNonNull(itemMeta, "'itemMeta' cannot be null");
             CustomModelDataComponent dataComponent = itemMeta.getCustomModelDataComponent();
-            List<String> list = new ArrayList<>(dataComponent.getStrings());
-            list.add(TranslatableItem.KEY_PREFIX + key);
-            list.add(TranslatableItem.LOCALE_PREFIX + locale);
-            dataComponent.setStrings(list);
+            dataComponent.setStrings(TranslatableItem.customModelDataStrings(dataComponent.getStrings(), key, locale));
             itemMeta.setCustomModelDataComponent(dataComponent);
             itemStack.setItemMeta(itemMeta);
+            PackIndex.INSTANCE.applyEquipment(key, itemStack);
             if (isSoul)
                 SoulAPI.getInstance().set(itemStack);
             if (isUnique)

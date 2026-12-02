@@ -8,11 +8,11 @@ import io.papermc.paper.datacomponent.item.ItemContainerContents;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:container}: items in a container item's slots (0 to 255).

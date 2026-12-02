@@ -3,6 +3,7 @@ package io.github.anjoismysign.bloblib.manager;
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.domain.DataAssetType;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 import io.github.anjoismysign.bloblib.storage.centralization.LoadedFileRegistry;
 import io.github.anjoismysign.holoworld.asset.DataAsset;
 import org.apache.commons.io.FilenameUtils;
@@ -23,7 +24,6 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetManager<T> {
     private final File assetDirectory;

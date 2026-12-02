@@ -11,6 +11,10 @@ Settings:
   # the last load skip YAML/JSON parsing. Edited files are always read again.
   # Setting it to false deletes the cache.
   Cache-Assets: true
+  # The namespace the resource pack generated out of plugins/BlobLib/pack places
+  # its item models, textures and equipment in. Lowercase letters, digits, '_', '-'
+  # and '.' only, and it cannot be 'minecraft'.
+  Resource-Pack-Namespace: bloblib
 Listeners:
   TinyListeners:
     Display-Unriding: false

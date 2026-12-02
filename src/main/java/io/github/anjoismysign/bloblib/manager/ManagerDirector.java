@@ -11,6 +11,7 @@ import io.github.anjoismysign.bloblib.placeholderapi.BlobPHExpansion;
 import io.github.anjoismysign.bloblib.placeholderapi.PHExpansion;
 import io.github.anjoismysign.bloblib.proxy.BlobProxifier;
 import io.github.anjoismysign.bloblib.scheduler.BukkitPluginOperator;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 import io.github.anjoismysign.bloblib.storage.BlobFileManager;
 import io.github.anjoismysign.bloblib.storage.FileDetachment;
 import io.github.anjoismysign.bloblib.storage.IFileManager;
@@ -35,7 +36,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.logging.Logger;
-import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 public abstract class ManagerDirector implements IManagerDirector {
     private final BlobPlugin plugin;

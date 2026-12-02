@@ -1,7 +1,7 @@
 package io.github.anjoismysign.bloblib.utility;
 
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +13,6 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 public class ResourceUtil {
     public static void moveResource(File file, InputStream inputStream) {

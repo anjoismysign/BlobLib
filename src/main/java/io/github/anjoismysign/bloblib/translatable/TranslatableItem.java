@@ -4,6 +4,7 @@ import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.api.BlobLibTranslatableAPI;
 import io.github.anjoismysign.bloblib.domain.TranslatableRarity;
 import io.github.anjoismysign.bloblib.event.TranslatableItemCloneEvent;
+import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -21,6 +22,39 @@ public interface TranslatableItem extends Translatable<ItemStack> {
 
     static final String KEY_PREFIX = "translatableitem_key:";
     static final String LOCALE_PREFIX = "translatableitem_locale:";
+
+    /**
+     * Orders the CustomModelData strings of a TranslatableItem.
+     * <p>
+     * The key always goes first, since the generated resource pack selects the model
+     * of a TranslatableItem by the CustomModelData string at index 0. The locale goes
+     * last, and any other string is kept in between, in its order.
+     *
+     * @param strings The current CustomModelData strings.
+     * @param key     The key of the TranslatableItem, or null to keep the current one.
+     * @param locale  The locale of the TranslatableItem.
+     * @return The ordered strings.
+     */
+    @NotNull
+    static List<String> customModelDataStrings(@NotNull List<String> strings,
+                                               @Nullable String key,
+                                               @NotNull String locale) {
+        if (key == null)
+            key = strings.stream()
+                    .filter(line -> line.startsWith(KEY_PREFIX))
+                    .map(line -> line.substring(KEY_PREFIX.length()))
+                    .findFirst()
+                    .orElse(null);
+        List<String> list = new ArrayList<>();
+        if (key != null)
+            list.add(KEY_PREFIX + key);
+        strings.stream()
+                .filter(line -> !line.startsWith(KEY_PREFIX))
+                .filter(line -> !line.startsWith(LOCALE_PREFIX))
+                .forEach(list::add);
+        list.add(LOCALE_PREFIX + locale);
+        return list;
+    }
 
     /**
      * Gets a TranslatableItem by an ItemStack
@@ -168,14 +202,10 @@ public interface TranslatableItem extends Translatable<ItemStack> {
             from.setLore(null);
         }
         var component = from.getCustomModelDataComponent();
-        List<String> get = component.getStrings();
-        List<String> list = new ArrayList<>(get
-                .stream()
-                .filter(line -> !line.startsWith(LOCALE_PREFIX)).toList());
-        list.add(LOCALE_PREFIX + locale);
-        component.setStrings(list);
+        component.setStrings(customModelDataStrings(component.getStrings(), null, locale));
         from.setCustomModelDataComponent(component);
         itemStack.setItemMeta(from);
+        PackIndex.INSTANCE.applyEquipment(translatableItem.identifier(), itemStack);
     }
 
     /**
@@ -269,16 +299,10 @@ public interface TranslatableItem extends Translatable<ItemStack> {
         if (lore != null)
             handMeta.setLore(lore);
         var component = handMeta.getCustomModelDataComponent();
-        List<String> get = component.getStrings();
-        List<String> list = new ArrayList<>(get
-                .stream()
-                .filter(line -> !line.startsWith(LOCALE_PREFIX))
-                .filter(line -> !line.startsWith(KEY_PREFIX)).toList());
-        list.add(KEY_PREFIX + key);
-        list.add(LOCALE_PREFIX + locale);
-        component.setStrings(list);
+        component.setStrings(customModelDataStrings(component.getStrings(), key, locale));
         handMeta.setCustomModelDataComponent(component);
         itemStack.setItemMeta(handMeta);
+        PackIndex.INSTANCE.applyEquipment(key, itemStack);
     }
 
     /**

@@ -39,6 +39,8 @@ import io.github.anjoismysign.bloblib.placeholderapi.WorldGuardPH;
 import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
 import io.github.anjoismysign.bloblib.psa.BukkitPSA;
+import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
+import io.github.anjoismysign.bloblib.resourcepack.ResourcePackGenerator;
 import io.github.anjoismysign.bloblib.storage.cache.AssetCache;
 import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.tag.TagSet;
@@ -99,6 +101,7 @@ public class BlobLib extends JavaPlugin {
     private UniqueAPI uniqueAPI;
     private FluidPressureAPI fluidPressureAPI;
     private ProjectileDamageAPI projectileDamageAPI;
+    private boolean loaded;
 
     /**
      * Will retrieve the instance of the plugin
@@ -222,6 +225,8 @@ public class BlobLib extends JavaPlugin {
             }
             // every plugin has loaded its assets by the first tick
             Bukkit.getScheduler().runTaskAsynchronously(this, AssetCache.INSTANCE::flush);
+            loaded = true;
+            buildResourcePack();
         });
         // catches assets loaded later, such as by '/bloblib reload' or late plugins
         Bukkit.getScheduler().runTaskTimerAsynchronously(this, AssetCache.INSTANCE::flush, 20L * 60, 20L * 60);
@@ -258,6 +263,7 @@ public class BlobLib extends JavaPlugin {
         ContentWarningRegistry.INSTANCE.clear();
 
         configManager.reload();
+        PackIndex.INSTANCE.scan();
         AssetCentralizer.INSTANCE.reload(configManager.isCentralizeAssets());
         AssetCache.INSTANCE.reload(configManager.isCacheAssets());
         listenerManager.reload();
@@ -277,6 +283,22 @@ public class BlobLib extends JavaPlugin {
 
         BlobLibReloadEvent reloadEvent = new BlobLibReloadEvent();
         pluginManager.callEvent(reloadEvent);
+        // on enable, other plugins load their TranslatableItems after this, so it waits for the first tick
+        if (loaded)
+            buildResourcePack();
+    }
+
+    /**
+     * Generates plugins/BlobLib/generated/resourcepack.zip out of plugins/BlobLib/pack,
+     * logging the outcome.
+     */
+    public void buildResourcePack() {
+        ResourcePackGenerator.INSTANCE.build(result -> {
+            if (result.failed() || result.isEmpty())
+                return;
+            getLogger().info("Generated the resource pack with " + result.models() + " item model(s) and " +
+                    result.equipment() + " equipment asset(s) at " + result.zip() + " (SHA-1 " + result.sha1() + ")");
+        });
     }
 
     public BlobLibAPI getAPI() {
