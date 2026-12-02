@@ -9,6 +9,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import io.github.anjoismysign.bloblib.storage.cache.AssetCache;
+import io.github.anjoismysign.bloblib.storage.cache.ConfigCodec;
+import io.github.anjoismysign.holoworld.cache.FileCache;
 import io.github.anjoismysign.holoworld.format.AssetFormat;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
@@ -84,11 +87,61 @@ public final class AssetFiles {
      */
     @NotNull
     public static YamlConfiguration load(@NotNull File file) {
-        if (!isJson(file))
-            return YamlConfiguration.loadConfiguration(file);
+        try {
+            return read(file);
+        } catch (Exception exception) {
+            Bukkit.getLogger().log(Level.SEVERE, "Cannot load " + file, exception);
+            return new YamlConfiguration();
+        }
+    }
+
+    /**
+     * Loads a YAML or JSON asset file to read assets from it, from the
+     * {@link AssetCache} when the file did not change since it was cached.
+     * The configuration has no comments, so do not save it back.
+     *
+     * @param file the file
+     * @return the configuration
+     * @see #load(File)
+     */
+    @NotNull
+    public static YamlConfiguration loadCached(@NotNull File file) {
+        @Nullable FileCache cache = AssetCache.INSTANCE.assets();
+        @Nullable FileCache.Stamp stamp = cache == null ? null : FileCache.stamp(file);
+        if (stamp == null)
+            return load(file);
+        byte @Nullable [] payload = cache.get(file, stamp);
+        if (payload != null) {
+            try {
+                return ConfigCodec.decode(payload);
+            } catch (IOException ignored) {
+                // corrupt entry: parse the file again, which replaces it
+            }
+        }
+        YamlConfiguration configuration;
+        try {
+            configuration = read(file);
+        } catch (Exception exception) {
+            Bukkit.getLogger().log(Level.SEVERE, "Cannot load " + file, exception);
+            return new YamlConfiguration();
+        }
+        try {
+            cache.put(file, stamp, ConfigCodec.encode(configuration));
+        } catch (UnsupportedOperationException ignored) {
+            // holds a value that is not a primitive, collection or map: not cached
+        }
+        return configuration;
+    }
+
+    @NotNull
+    private static YamlConfiguration read(@NotNull File file) throws Exception {
         YamlConfiguration configuration = new YamlConfiguration();
         if (!file.isFile())
             return configuration;
+        if (!isJson(file)) {
+            configuration.load(file);
+            return configuration;
+        }
         try (Reader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
             JsonReader jsonReader = new JsonReader(reader);
             if (jsonReader.peek() == JsonToken.END_DOCUMENT)
@@ -98,9 +151,6 @@ public final class AssetFiles {
                 fill(configuration, map);
             else if (root != null)
                 throw new IOException("the root of a JSON asset file must be an object");
-        } catch (Exception exception) {
-            Bukkit.getLogger().log(Level.SEVERE, "Cannot load " + file, exception);
-            return new YamlConfiguration();
         }
         return configuration;
     }

@@ -39,6 +39,7 @@ import io.github.anjoismysign.bloblib.placeholderapi.WorldGuardPH;
 import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
 import io.github.anjoismysign.bloblib.psa.BukkitPSA;
+import io.github.anjoismysign.bloblib.storage.cache.AssetCache;
 import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.tag.TagSet;
 import io.github.anjoismysign.bloblib.tag.TagSetIO;
@@ -219,7 +220,19 @@ public class BlobLib extends JavaPlugin {
             if (Bukkit.getPluginManager().isPluginEnabled("Skript")){
                 new BlobLibSkriptAddon();
             }
+            // every plugin has loaded its assets by the first tick
+            Bukkit.getScheduler().runTaskAsynchronously(this, AssetCache.INSTANCE::flush);
         });
+        // catches assets loaded later, such as by '/bloblib reload' or late plugins
+        Bukkit.getScheduler().runTaskTimerAsynchronously(this, AssetCache.INSTANCE::flush, 20L * 60, 20L * 60);
+    }
+
+    /**
+     * Called when the plugin is disabled
+     */
+    @Override
+    public void onDisable() {
+        AssetCache.INSTANCE.flush();
     }
 
     /**
@@ -246,6 +259,7 @@ public class BlobLib extends JavaPlugin {
 
         configManager.reload();
         AssetCentralizer.INSTANCE.reload(configManager.isCentralizeAssets());
+        AssetCache.INSTANCE.reload(configManager.isCacheAssets());
         listenerManager.reload();
         soundManager.reload();
         tagSetManager.reload();

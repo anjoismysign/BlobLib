@@ -139,7 +139,7 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
     private void loadYamlConfiguration(File file) {
         String fileName = FilenameUtils.removeExtension(file.getName());
         String filePath = file.getPath();
-        YamlConfiguration yamlConfiguration = AssetFiles.load(file);
+        YamlConfiguration yamlConfiguration = AssetFiles.loadCached(file);
         if (filter.test(yamlConfiguration)) {
             try {
                 T asset = readFunction.apply(yamlConfiguration, fileName);
@@ -171,7 +171,7 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
     private void loadYamlConfiguration(File file, BlobPlugin plugin) {
         String fileName = FilenameUtils.removeExtension(file.getName());
         String filePath = file.getPath();
-        YamlConfiguration yamlConfiguration = AssetFiles.load(file);
+        YamlConfiguration yamlConfiguration = AssetFiles.loadCached(file);
         if (filter.test(yamlConfiguration)) {
             try {
                 T asset = readFunction.apply(yamlConfiguration, fileName);

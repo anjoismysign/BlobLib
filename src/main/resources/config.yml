@@ -6,6 +6,11 @@ Settings:
   # Moves are tracked in plugins/BlobLib/centralized-assets-index.json so they can be
   # reverted with '/bloblib centralization revert' after setting this back to false.
   Centralize-Assets: false
+  # If true, data assets (BlobLib's, BlobPlugins' and custom assets) are cached
+  # already parsed in plugins/BlobLib/cache, so files that did not change since
+  # the last load skip YAML/JSON parsing. Edited files are always read again.
+  # Setting it to false deletes the cache.
+  Cache-Assets: true
 Listeners:
   TinyListeners:
     Display-Unriding: false

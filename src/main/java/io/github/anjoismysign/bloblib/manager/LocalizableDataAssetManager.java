@@ -302,7 +302,7 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
     private void loadYamlConfiguration(File file) {
         String fileName = FilenameUtils.removeExtension(file.getName());
         String filePath = file.getPath();
-        YamlConfiguration yamlConfiguration = AssetFiles.load(file);
+        YamlConfiguration yamlConfiguration = AssetFiles.loadCached(file);
         String locale = yamlConfiguration.getString("Locale", "en_us");
         if (filter.test(yamlConfiguration, locale)) {
             try {
@@ -338,7 +338,7 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
     private void loadYamlConfiguration(File file, BlobPlugin plugin) {
         String fileName = FilenameUtils.removeExtension(file.getName());
         String filePath = file.getPath();
-        YamlConfiguration yamlConfiguration = AssetFiles.load(file);
+        YamlConfiguration yamlConfiguration = AssetFiles.loadCached(file);
         String locale = yamlConfiguration.getString("Locale", "en_us");
         if (filter.test(yamlConfiguration, locale)) {
             try {

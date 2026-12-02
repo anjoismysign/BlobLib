@@ -41,6 +41,7 @@ public class BlobLibConfigManager {
     private Map<String, String> defaultLocale;
     private boolean verbose;
     private boolean centralizeAssets;
+    private boolean cacheAssets;
     private TranslatableRarities rarities;
 
     private static final Path CONFIG_PATH = BlobLib.getInstance().getDataFolder().toPath().resolve("config.yml");
@@ -59,6 +60,7 @@ public class BlobLibConfigManager {
         ConfigurationSection settingsSection = configDecorator.reloadAndGetSection("Settings");
         verbose = settingsSection.getBoolean("Verbose", false);
         centralizeAssets = settingsSection.getBoolean("Centralize-Assets", false);
+        cacheAssets = settingsSection.getBoolean("Cache-Assets", true);
         ConfigurationSection localeSection = configDecorator.reloadAndGetSection("Locale");
         if (!localeSection.isString("Console")){
             plugin.getLogger().severe("'Locale.Console' must be a String! \nAt: "+CONFIG_PATH);
@@ -136,6 +138,15 @@ public class BlobLibConfigManager {
      */
     public boolean isCentralizeAssets() {
         return centralizeAssets;
+    }
+
+    /**
+     * Whether parsed data asset files are cached in plugins/BlobLib/cache.
+     *
+     * @return true if 'Settings.Cache-Assets' is enabled
+     */
+    public boolean isCacheAssets() {
+        return cacheAssets;
     }
 
     public TranslatableRarities getRarities() {
