@@ -72,17 +72,6 @@ public enum AssetWriter {
     }
 
     /**
-     * Writes a TranslatableItem made from an ItemStack, with text as MiniMessage.
-     *
-     * @see #writeTranslatableItem(ItemStack, String, Path, TextFormat)
-     */
-    public void writeTranslatableItem(@NotNull ItemStack itemStack,
-                                      @NotNull String key,
-                                      @NotNull Path path) {
-        writeTranslatableItem(itemStack, key, path, TextFormat.MINI_MESSAGE);
-    }
-
-    /**
      * Writes a TranslatableItem made from an ItemStack. See {@link ItemStackWriter}
      * for how the ItemStack is mapped.
      *
@@ -98,17 +87,6 @@ public enum AssetWriter {
         Objects.requireNonNull(itemStack, "'itemStack' cannot be null");
         Objects.requireNonNull(format, "'format' cannot be null");
         write(path, key, section -> ItemStackWriter.write(itemStack, section.createSection("ItemStack"), format));
-    }
-
-    /**
-     * Writes a TranslatablePositionable whose Display is its key.
-     *
-     * @see #writeTranslatablePositionable(Positionable, String, String, Path)
-     */
-    public void writeTranslatablePositionable(@NotNull Positionable positionable,
-                                              @NotNull String key,
-                                              @NotNull Path path) {
-        writeTranslatablePositionable(positionable, key, key, path);
     }
 
     /**
@@ -130,17 +108,6 @@ public enum AssetWriter {
             section.set("Display", display);
             PositionableIO.INSTANCE.write(section, positionable);
         });
-    }
-
-    /**
-     * Writes a TranslatableArea whose Display is its key.
-     *
-     * @see #writeTranslatableArea(Area, String, String, Path)
-     */
-    public void writeTranslatableArea(@NotNull Area area,
-                                      @NotNull String key,
-                                      @NotNull Path path) {
-        writeTranslatableArea(area, key, key, path);
     }
 
     /**
@@ -173,29 +140,6 @@ public enum AssetWriter {
                 default -> throw new IllegalStateException();
             }
         });
-    }
-
-    /**
-     * Writes a BlobInventory whose Title is its key.
-     *
-     * @see #writeBlobInventory(Inventory, String, String, Path)
-     */
-    public void writeBlobInventory(@NotNull Inventory inventory,
-                                   @NotNull String key,
-                                   @NotNull Path path) {
-        writeBlobInventory(inventory, key, key, path);
-    }
-
-    /**
-     * Writes a BlobInventory, with the text of its non-TranslatableItem buttons as MiniMessage.
-     *
-     * @see #writeBlobInventory(Inventory, String, String, Path, TextFormat)
-     */
-    public void writeBlobInventory(@NotNull Inventory inventory,
-                                   @NotNull String key,
-                                   @NotNull String title,
-                                   @NotNull Path path) {
-        writeBlobInventory(inventory, key, title, path, TextFormat.MINI_MESSAGE);
     }
 
     /**
