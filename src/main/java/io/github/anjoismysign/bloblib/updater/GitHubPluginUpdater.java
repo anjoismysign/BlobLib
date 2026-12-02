@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.api.BlobLibMessageAPI;
+import io.github.anjoismysign.skeramidcommands.server.bukkit.BukkitPermissionRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -42,6 +43,7 @@ public class GitHubPluginUpdater implements PluginUpdater {
         PluginDescriptionFile description = plugin.getDescription();
         this.pluginName = description.getName();
         this.currentVersion = description.getVersion();
+        BukkitPermissionRegistry.register(pluginName.toLowerCase(Locale.ROOT) + ".admin", "Administrator access to " + pluginName);
         this.listener = new UpdaterListener(plugin, pluginName, this);
         this.updateAvailable = false;
         reload();

@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.command;
 
 import io.github.anjoismysign.anjo.entities.Result;
 import io.github.anjoismysign.bloblib.api.BlobLibMessageAPI;
+import io.github.anjoismysign.skeramidcommands.server.bukkit.BukkitPermissionRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -35,6 +36,8 @@ public class BlobExecutor implements CommandExecutor, TabCompleter {
         this.pluginCommand = command;
         this.adminPermission = plugin.getName().toLowerCase(Locale.ROOT) + ".admin";
         this.debugPermission = plugin.getName().toLowerCase(Locale.ROOT) + ".debug";
+        BukkitPermissionRegistry.register(adminPermission, "Administrator access to " + plugin.getName());
+        BukkitPermissionRegistry.register(debugPermission, "Debug output of " + plugin.getName() + " commands");
         tabCompleter = (sender, args) -> {
             List<String> list = new ArrayList<>();
             list.add("By default, this command has no tab completion.");

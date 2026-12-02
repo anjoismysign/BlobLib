@@ -16,6 +16,13 @@ authors: [ anjoismysign ]
 commands:
   bloblib:
     usage: "/bloblib reload"
+permissions:
+  bloblib.admin:
+    description: "Notified on join about BlobLib updates and pending asset centralization"
+    default: op
+  bloblib.content.operator:
+    description: "Notified on join about content warnings"
+    default: op
 libraries:
   - commons-io:commons-io:2.7
   - org.mongodb:mongodb-driver-sync:4.10.2
