@@ -13,6 +13,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:banner_patterns}: pattern layers of a banner or shield, as
@@ -39,5 +41,16 @@ public final class BannerPatternsComponentParser implements ComponentParser {
             patterns.add(new Pattern(ParserSupport.enumValue(DyeColor.class, parts[1], "BannerPatterns"), pattern));
         }
         builder.data(DataComponentTypes.BANNER_PATTERNS, BannerPatternLayers.bannerPatternLayers(patterns));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var layers = WriterSupport.data(itemStack, DataComponentTypes.BANNER_PATTERNS);
+        if (layers == null || layers.patterns().isEmpty())
+            return;
+        section.set("BannerPatterns", layers.patterns().stream()
+                .map(pattern -> WriterSupport.id(RegistryKey.BANNER_PATTERN, pattern.getPattern()) + " " + pattern.getColor().name())
+                .toList());
     }
 }

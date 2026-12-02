@@ -11,6 +11,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:can_break} ({@code CanBreak}) and {@code minecraft:can_place_on}
@@ -70,5 +73,20 @@ public final class AdventurePredicateComponentParser implements ComponentParser 
             }
         }
         builder.data(type, ItemAdventurePredicate.itemAdventurePredicate(predicates));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var predicate = WriterSupport.data(itemStack, type);
+        if (predicate == null)
+            return;
+        ConfigurationSection predicatesSection = section.createSection(path);
+        int index = 1;
+        for (BlockPredicate blockPredicate : predicate.predicates()) {
+            ConfigurationSection predicateSection = predicatesSection.createSection(String.valueOf(index++));
+            if (blockPredicate.blocks() != null)
+                predicateSection.set("Blocks", WriterSupport.keySet(blockPredicate.blocks()));
+        }
     }
 }

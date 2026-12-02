@@ -9,6 +9,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:repairable}: items that repair this one in an anvil (item id,
@@ -31,5 +32,13 @@ public final class RepairableComponentParser implements ComponentParser {
                 : ParserSupport.getKeySet(RegistryKey.ITEM, section, "Repairable");
         if (items != null)
             builder.data(DataComponentTypes.REPAIRABLE, Repairable.repairable(items));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.REPAIRABLE);
+        if (v != null)
+            section.set("Repairable", WriterSupport.keySet(v.types()));
     }
 }

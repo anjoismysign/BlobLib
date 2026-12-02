@@ -8,6 +8,7 @@ import org.bukkit.block.banner.PatternType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:provides_banner_patterns}: banner patterns this item provides
@@ -24,5 +25,13 @@ public final class ProvidesBannerPatternsComponentParser implements ComponentPar
         @Nullable RegistryKeySet<PatternType> patterns = ParserSupport.getKeySet(RegistryKey.BANNER_PATTERN, section, "ProvidesBannerPatterns");
         if (patterns != null)
             builder.data(DataComponentTypes.PROVIDES_BANNER_PATTERNS, patterns);
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.PROVIDES_BANNER_PATTERNS);
+        if (v != null)
+            section.set("ProvidesBannerPatterns", WriterSupport.keySet(v));
     }
 }

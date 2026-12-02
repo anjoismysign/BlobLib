@@ -5,6 +5,8 @@ import io.papermc.paper.datacomponent.item.FoodProperties;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:food}: food stats restored on consumption.
@@ -39,5 +41,17 @@ public final class FoodComponentParser implements ComponentParser {
         if (foodSection.isBoolean("CanAlwaysEat"))
             properties.canAlwaysEat(foodSection.getBoolean("CanAlwaysEat"));
         builder.food(properties.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var food = WriterSupport.data(itemStack, DataComponentTypes.FOOD);
+        if (food == null)
+            return;
+        ConfigurationSection foodSection = section.createSection("Food");
+        foodSection.set("Nutrition", food.nutrition());
+        foodSection.set("Saturation", (double) food.saturation());
+        foodSection.set("CanAlwaysEat", food.canAlwaysEat());
     }
 }

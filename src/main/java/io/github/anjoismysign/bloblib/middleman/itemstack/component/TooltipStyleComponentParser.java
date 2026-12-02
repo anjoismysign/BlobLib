@@ -3,6 +3,9 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:tooltip_style}: namespaced id of the tooltip sprites
@@ -19,5 +22,13 @@ public final class TooltipStyleComponentParser implements ComponentParser {
         if (!section.isString("TooltipStyle"))
             return;
         builder.tooltipStyle(ParserSupport.key(section.getString("TooltipStyle"), "TooltipStyle"));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.TOOLTIP_STYLE);
+        if (v != null)
+            section.set("TooltipStyle", WriterSupport.key(v));
     }
 }

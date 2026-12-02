@@ -5,6 +5,8 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BundleContents;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:bundle_contents}: the items stored inside a bundle.
@@ -25,5 +27,13 @@ public final class BundleContentsComponentParser implements ComponentParser {
             return;
         builder.data(DataComponentTypes.BUNDLE_CONTENTS,
                 BundleContents.bundleContents(ParserSupport.getItems(section, "BundleContents")));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var bundle = WriterSupport.data(itemStack, DataComponentTypes.BUNDLE_CONTENTS);
+        if (bundle != null)
+            WriterSupport.items(section, "BundleContents", bundle.contents());
     }
 }

@@ -4,6 +4,8 @@ import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:break_sound}: sound event played when the item breaks.
@@ -17,5 +19,13 @@ public final class BreakSoundComponentParser implements ComponentParser {
     public void parse(@NotNull ConfigurationSection section,
                       @NotNull ItemStackBuilder builder) {
         ParserSupport.readKey(section, "BreakSound", key -> builder.data(DataComponentTypes.BREAK_SOUND, key));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.BREAK_SOUND);
+        if (v != null)
+            section.set("BreakSound", WriterSupport.key(v));
     }
 }

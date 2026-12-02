@@ -7,6 +7,8 @@ import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:consumable}: the item can be consumed on use.
@@ -52,5 +54,19 @@ public final class ConsumableComponentParser implements ComponentParser {
             consumable.sound(sound);
         consumable.addEffects(ConsumeEffectReader.read(consumableSection, "ConsumeEffects"));
         builder.consumable(consumable.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var consumable = WriterSupport.data(itemStack, DataComponentTypes.CONSUMABLE);
+        if (consumable == null)
+            return;
+        ConfigurationSection consumableSection = section.createSection("Consumable");
+        consumableSection.set("ConsumeSeconds", (double) consumable.consumeSeconds());
+        consumableSection.set("Animation", consumable.animation().name());
+        WriterSupport.setKey(consumableSection, "Sound", consumable.sound());
+        consumableSection.set("HasConsumeParticles", consumable.hasConsumeParticles());
+        WriterSupport.consumeEffects(consumableSection, "ConsumeEffects", consumable.consumeEffects());
     }
 }

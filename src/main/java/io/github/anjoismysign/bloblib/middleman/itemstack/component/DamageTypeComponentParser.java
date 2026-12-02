@@ -6,6 +6,7 @@ import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:damage_type}: the damage type this item deals.
@@ -21,5 +22,13 @@ public final class DamageTypeComponentParser implements ComponentParser {
         @Nullable String damageType = section.getString("DamageType");
         if (damageType != null)
             builder.data(DataComponentTypes.DAMAGE_TYPE, ParserSupport.registryValue(RegistryKey.DAMAGE_TYPE, damageType, "DamageType"));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.DAMAGE_TYPE);
+        if (v != null)
+            section.set("DamageType", WriterSupport.id(RegistryKey.DAMAGE_TYPE, v));
     }
 }

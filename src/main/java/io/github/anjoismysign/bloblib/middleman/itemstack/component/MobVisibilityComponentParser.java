@@ -10,6 +10,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:mob_visibility}: how detectable the wearer is to some mobs.
@@ -34,5 +35,16 @@ public final class MobVisibilityComponentParser implements ComponentParser {
         if (targeting == null || visibility == null)
             throw new ConfigurationFieldException("'MobVisibility' needs both 'TargetingEntityTypes' and 'Visibility'");
         builder.data(DataComponentTypes.MOB_VISIBILITY, MobVisibility.mobVisibility(targeting, visibility));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var visibility = WriterSupport.data(itemStack, DataComponentTypes.MOB_VISIBILITY);
+        if (visibility == null)
+            return;
+        ConfigurationSection visibilitySection = section.createSection("MobVisibility");
+        visibilitySection.set("TargetingEntityTypes", WriterSupport.keySet(visibility.targetingEntityTypes()));
+        visibilitySection.set("Visibility", (double) visibility.visibility());
     }
 }

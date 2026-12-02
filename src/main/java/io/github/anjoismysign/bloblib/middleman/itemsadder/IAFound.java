@@ -16,4 +16,10 @@ public class IAFound implements ItemsAdderMiddleman {
         }
         return customStack.getItemStack();
     }
+
+    @Override
+    public @Nullable String customStackId(@NotNull ItemStack itemStack) {
+        @Nullable CustomStack customStack = CustomStack.byItemStack(itemStack);
+        return customStack == null ? null : customStack.getNamespacedID();
+    }
 }

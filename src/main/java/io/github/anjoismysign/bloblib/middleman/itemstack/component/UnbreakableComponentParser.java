@@ -3,6 +3,9 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:unbreakable}.
@@ -17,5 +20,12 @@ public final class UnbreakableComponentParser implements ComponentParser {
                       @NotNull ItemStackBuilder builder) {
         if (section.isBoolean("Unbreakable"))
             builder.unbreakable(section.getBoolean("Unbreakable"));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        if (WriterSupport.has(itemStack, DataComponentTypes.UNBREAKABLE))
+            section.set("Unbreakable", true);
     }
 }

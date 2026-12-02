@@ -17,6 +17,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.UUID;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:attribute_modifiers}. Each child is one modifier, keyed by
@@ -139,5 +141,34 @@ public final class AttributesComponentParser implements ComponentParser {
             }
             default -> throw new ConfigurationFieldException("'" + path + ".Display' is not DEFAULT, HIDDEN or OVERRIDE: " + type);
         };
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var modifiers = WriterSupport.data(itemStack, DataComponentTypes.ATTRIBUTE_MODIFIERS);
+        if (modifiers == null || modifiers.modifiers().isEmpty())
+            return;
+        ConfigurationSection attributes = section.createSection("Attributes");
+        int index = 1;
+        for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+            ConfigurationSection attributeSection = attributes.createSection(String.valueOf(index++));
+            AttributeModifier modifier = entry.modifier();
+            attributeSection.set("Type", WriterSupport.id(RegistryKey.ATTRIBUTE, entry.attribute()));
+            attributeSection.set("Amount", modifier.getAmount());
+            attributeSection.set("Operation", modifier.getOperation().name());
+            attributeSection.set("EquipmentSlotGroup", entry.getGroup().toString());
+            attributeSection.set("Id", modifier.getKey().asString());
+            switch (entry.display()) {
+                case AttributeModifierDisplay.Hidden ignored -> attributeSection.set("Display", "HIDDEN");
+                case AttributeModifierDisplay.OverrideText override -> {
+                    ConfigurationSection displaySection = attributeSection.createSection("Display");
+                    displaySection.set("Type", "OVERRIDE");
+                    displaySection.set("Value", WriterSupport.text(section, override.text()));
+                }
+                default -> {
+                }
+            }
+        }
     }
 }

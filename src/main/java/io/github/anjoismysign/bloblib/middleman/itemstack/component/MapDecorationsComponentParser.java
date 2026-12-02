@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:map_decorations}: icons shown on a filled map. Each child is
@@ -50,5 +51,21 @@ public final class MapDecorationsComponentParser implements ComponentParser {
                     (float) entrySection.getDouble("Rotation", 0)));
         }
         builder.data(DataComponentTypes.MAP_DECORATIONS, MapDecorations.mapDecorations(entries));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var decorations = WriterSupport.data(itemStack, DataComponentTypes.MAP_DECORATIONS);
+        if (decorations == null)
+            return;
+        ConfigurationSection decorationsSection = section.createSection("MapDecorations");
+        decorations.decorations().forEach((key, entry) -> {
+            ConfigurationSection entrySection = decorationsSection.createSection(key);
+            entrySection.set("Type", WriterSupport.id(RegistryKey.MAP_DECORATION_TYPE, entry.type()));
+            entrySection.set("X", entry.x());
+            entrySection.set("Z", entry.z());
+            entrySection.set("Rotation", (double) entry.rotation());
+        });
     }
 }

@@ -10,6 +10,9 @@ import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:trim}: armor trim pattern and material.
@@ -42,5 +45,16 @@ public final class ArmorTrimComponentParser implements ComponentParser {
         if (pattern == null)
             throw new ConfigurationFieldException("'" + trimPattern + "' is not a valid TrimPattern");
         builder.armorTrim(new ArmorTrim(material, pattern));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var trim = WriterSupport.data(itemStack, DataComponentTypes.TRIM);
+        if (trim == null)
+            return;
+        ConfigurationSection armorTrim = section.createSection("ArmorTrim");
+        armorTrim.set("TrimMaterial", WriterSupport.id(RegistryKey.TRIM_MATERIAL, trim.armorTrim().getMaterial()));
+        armorTrim.set("TrimPattern", WriterSupport.id(RegistryKey.TRIM_PATTERN, trim.armorTrim().getPattern()));
     }
 }

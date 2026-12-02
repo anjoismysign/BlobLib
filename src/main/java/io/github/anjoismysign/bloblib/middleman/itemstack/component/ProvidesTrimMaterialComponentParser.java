@@ -6,6 +6,7 @@ import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:provides_trim_material}: trim material this item provides in
@@ -23,5 +24,13 @@ public final class ProvidesTrimMaterialComponentParser implements ComponentParse
         if (material != null)
             builder.data(DataComponentTypes.PROVIDES_TRIM_MATERIAL,
                     ParserSupport.registryValue(RegistryKey.TRIM_MATERIAL, material, "ProvidesTrimMaterial"));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.PROVIDES_TRIM_MATERIAL);
+        if (v != null)
+            section.set("ProvidesTrimMaterial", WriterSupport.id(RegistryKey.TRIM_MATERIAL, v));
     }
 }

@@ -6,6 +6,7 @@ import io.papermc.paper.datacomponent.item.VillagerFood;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:villager_food}: villagers can pick up and eat the item.
@@ -27,5 +28,13 @@ public final class VillagerFoodComponentParser implements ComponentParser {
                 : ParserSupport.getInt(section, "VillagerFood");
         if (nutrition != null)
             builder.data(DataComponentTypes.VILLAGER_FOOD, VillagerFood.villagerFood(nutrition));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.VILLAGER_FOOD);
+        if (v != null)
+            section.set("VillagerFood", v.nutrition());
     }
 }

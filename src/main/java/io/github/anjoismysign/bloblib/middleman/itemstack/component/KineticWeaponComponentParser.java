@@ -7,6 +7,7 @@ import io.papermc.paper.datacomponent.item.KineticWeapon;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:kinetic_weapon}: charge attack that deals damage along a ray
@@ -74,5 +75,34 @@ public final class KineticWeaponComponentParser implements ComponentParser {
         return KineticWeapon.condition(maxDurationTicks,
                 minSpeed == null ? 0F : minSpeed,
                 minRelativeSpeed == null ? 0F : minRelativeSpeed);
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var weapon = WriterSupport.data(itemStack, DataComponentTypes.KINETIC_WEAPON);
+        if (weapon == null)
+            return;
+        ConfigurationSection weaponSection = section.createSection("KineticWeapon");
+        weaponSection.set("ContactCooldownTicks", weapon.contactCooldownTicks());
+        weaponSection.set("DelayTicks", weapon.delayTicks());
+        writeCondition(weaponSection, "DamageConditions", weapon.damageConditions());
+        writeCondition(weaponSection, "DismountConditions", weapon.dismountConditions());
+        writeCondition(weaponSection, "KnockbackConditions", weapon.knockbackConditions());
+        weaponSection.set("ForwardMovement", (double) weapon.forwardMovement());
+        weaponSection.set("DamageMultiplier", (double) weapon.damageMultiplier());
+        WriterSupport.setKey(weaponSection, "Sound", weapon.sound());
+        WriterSupport.setKey(weaponSection, "HitSound", weapon.hitSound());
+    }
+
+    private static void writeCondition(@NotNull ConfigurationSection weaponSection,
+                                       @NotNull String path,
+                                       @Nullable KineticWeapon.Condition condition) {
+        if (condition == null)
+            return;
+        ConfigurationSection conditionSection = weaponSection.createSection(path);
+        conditionSection.set("MaxDurationTicks", condition.maxDurationTicks());
+        conditionSection.set("MinSpeed", (double) condition.minSpeed());
+        conditionSection.set("MinRelativeSpeed", (double) condition.minRelativeSpeed());
     }
 }

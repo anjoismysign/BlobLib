@@ -5,6 +5,9 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.WritableBookContent;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
+import io.papermc.paper.text.Filtered;
 
 /**
  * {@code minecraft:writable_book_content}: pages of a book and quill, as plain text.
@@ -25,5 +28,14 @@ public final class WritableBookContentComponentParser implements ComponentParser
             return;
         builder.data(DataComponentTypes.WRITABLE_BOOK_CONTENT,
                 WritableBookContent.writeableBookContent().addPages(bookSection.getStringList("Pages")).build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var book = WriterSupport.data(itemStack, DataComponentTypes.WRITABLE_BOOK_CONTENT);
+        if (book == null)
+            return;
+        section.createSection("WritableBookContent").set("Pages", book.pages().stream().map(Filtered::raw).toList());
     }
 }

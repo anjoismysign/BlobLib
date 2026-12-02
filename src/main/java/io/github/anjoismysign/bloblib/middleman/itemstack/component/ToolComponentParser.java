@@ -11,6 +11,8 @@ import org.bukkit.block.BlockType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:tool}: mining behaviour.
@@ -90,5 +92,29 @@ public final class ToolComponentParser implements ComponentParser {
         if (RegistryAccess.registryAccess().getRegistry(RegistryKey.BLOCK).hasTag(tagKey))
             return ParserSupport.tag(RegistryKey.BLOCK, value, path);
         return ParserSupport.keySet(RegistryKey.BLOCK, value, path);
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var tool = WriterSupport.data(itemStack, DataComponentTypes.TOOL);
+        if (tool == null)
+            return;
+        ConfigurationSection toolSection = section.createSection("Tool");
+        toolSection.set("DefaultMiningSpeed", (double) tool.defaultMiningSpeed());
+        toolSection.set("DamagePerBlock", tool.damagePerBlock());
+        toolSection.set("CanDestroyBlocksInCreative", tool.canDestroyBlocksInCreative());
+        if (tool.rules().isEmpty())
+            return;
+        ConfigurationSection rulesSection = toolSection.createSection("Rules");
+        int index = 1;
+        for (Tool.Rule rule : tool.rules()) {
+            ConfigurationSection ruleSection = rulesSection.createSection(String.valueOf(index++));
+            ruleSection.set("Blocks", WriterSupport.keySet(rule.blocks()));
+            if (rule.speed() != null)
+                ruleSection.set("Speed", (double) rule.speed());
+            if (rule.correctForDrops() != TriState.NOT_SET)
+                ruleSection.set("CorrectForDrops", rule.correctForDrops() == TriState.TRUE);
+        }
     }
 }

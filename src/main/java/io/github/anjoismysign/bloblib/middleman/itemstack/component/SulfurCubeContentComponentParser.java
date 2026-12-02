@@ -24,4 +24,12 @@ public final class SulfurCubeContentComponentParser implements ComponentParser {
         if (item != null)
             builder.data(DataComponentTypes.SULFUR_CUBE_CONTENT, SulfurCubeContent.sulfurCubeContent(item));
     }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var content = WriterSupport.data(itemStack, DataComponentTypes.SULFUR_CUBE_CONTENT);
+        if (content != null && !content.absorbedItem().isEmpty())
+            WriterSupport.item(section, "SulfurCubeContent", content.absorbedItem());
+    }
 }

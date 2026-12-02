@@ -12,6 +12,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:suspicious_stew_effects}: effects given on consumption, as
@@ -42,5 +44,16 @@ public final class SuspiciousStewEffectsComponentParser implements ComponentPars
             effects.add(SuspiciousEffectEntry.create(type, duration));
         }
         builder.data(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, SuspiciousStewEffects.suspiciousStewEffects(effects));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var stew = WriterSupport.data(itemStack, DataComponentTypes.SUSPICIOUS_STEW_EFFECTS);
+        if (stew == null)
+            return;
+        section.set("SuspiciousStewEffects", stew.effects().stream()
+                .map(entry -> WriterSupport.id(RegistryKey.MOB_EFFECT, entry.effect()) + " " + entry.duration())
+                .toList());
     }
 }

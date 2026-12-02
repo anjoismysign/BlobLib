@@ -3,6 +3,9 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:glider}: the item lets its wearer glide like an elytra.
@@ -17,5 +20,12 @@ public final class GliderComponentParser implements ComponentParser {
                       @NotNull ItemStackBuilder builder) {
         if (section.isBoolean("Glider") && section.getBoolean("Glider"))
             builder.glider();
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        if (WriterSupport.has(itemStack, DataComponentTypes.GLIDER))
+            section.set("Glider", true);
     }
 }

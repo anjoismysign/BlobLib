@@ -7,6 +7,7 @@ import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:damage_resistant}: the item is immune to a damage type tag
@@ -30,5 +31,14 @@ public final class DamageResistantComponentParser implements ComponentParser {
             return;
         builder.data(DataComponentTypes.DAMAGE_RESISTANT,
                 DamageResistant.damageResistant(ParserSupport.tag(RegistryKey.DAMAGE_TYPE, types, "DamageResistant")));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var resistant = WriterSupport.data(itemStack, DataComponentTypes.DAMAGE_RESISTANT);
+        // DamageResistant is read as a tag only
+        if (resistant != null && WriterSupport.isTag(resistant.types()))
+            section.set("DamageResistant", WriterSupport.tag(resistant.types()));
     }
 }

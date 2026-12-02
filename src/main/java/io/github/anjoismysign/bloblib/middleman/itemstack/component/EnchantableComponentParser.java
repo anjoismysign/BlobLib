@@ -6,6 +6,7 @@ import io.papermc.paper.datacomponent.item.Enchantable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:enchantable}: enchantability in an enchanting table (positive).
@@ -23,5 +24,13 @@ public final class EnchantableComponentParser implements ComponentParser {
                 : ParserSupport.getInt(section, "Enchantable");
         if (value != null)
             builder.data(DataComponentTypes.ENCHANTABLE, Enchantable.enchantable(value));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.ENCHANTABLE);
+        if (v != null)
+            section.set("Enchantable", v.value());
     }
 }

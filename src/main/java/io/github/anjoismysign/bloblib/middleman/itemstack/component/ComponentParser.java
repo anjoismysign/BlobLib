@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -25,4 +26,21 @@ public interface ComponentParser {
      */
     void parse(@NotNull ConfigurationSection section,
                @NotNull ItemStackBuilder builder);
+
+    /**
+     * Writes the component of {@code itemStack} into {@code section}, in the
+     * format {@link #parse} reads back. It is the inverse of {@link #parse},
+     * used by {@link io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackWriter}.
+     * <p>
+     * Implementations must do nothing when {@code itemStack} keeps the default
+     * value of the component for its item type (see {@link WriterSupport#data}),
+     * so that defaults are not copied into the written section.
+     * The default implementation writes nothing.
+     *
+     * @param itemStack the item being written
+     * @param section   the {@code ItemStack} section being written
+     */
+    default void write(@NotNull ItemStack itemStack,
+                       @NotNull ConfigurationSection section) {
+    }
 }

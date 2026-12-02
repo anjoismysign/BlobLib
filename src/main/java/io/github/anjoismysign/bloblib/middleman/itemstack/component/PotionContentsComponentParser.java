@@ -7,6 +7,7 @@ import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:potion_contents}: base potion, custom effects and color.
@@ -48,5 +49,22 @@ public final class PotionContentsComponentParser implements ComponentParser {
             potion.addCustomEffect(ConsumeEffectReader.potionEffect(effect));
         }
         builder.data(DataComponentTypes.POTION_CONTENTS, potion.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var potion = WriterSupport.data(itemStack, DataComponentTypes.POTION_CONTENTS);
+        if (potion == null)
+            return;
+        ConfigurationSection potionSection = section.createSection("PotionContents");
+        if (potion.potion() != null)
+            potionSection.set("Potion", WriterSupport.id(RegistryKey.POTION, potion.potion()));
+        if (potion.customColor() != null)
+            potionSection.set("CustomColor", WriterSupport.color(potion.customColor()));
+        if (potion.customName() != null)
+            potionSection.set("CustomName", potion.customName());
+        if (!potion.customEffects().isEmpty())
+            potionSection.set("CustomEffects", potion.customEffects().stream().map(WriterSupport::potionEffect).toList());
     }
 }

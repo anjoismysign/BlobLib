@@ -8,6 +8,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:recipes}: recipes unlocked when this knowledge book is used.
@@ -29,5 +31,13 @@ public final class RecipesComponentParser implements ComponentParser {
             recipes.add(ParserSupport.key(recipe, "Recipes"));
         }
         builder.data(DataComponentTypes.RECIPES, recipes);
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.RECIPES);
+        if (v != null)
+            section.set("Recipes", v.stream().map(WriterSupport::key).toList());
     }
 }

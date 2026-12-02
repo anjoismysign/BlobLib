@@ -7,6 +7,7 @@ import io.papermc.paper.datacomponent.item.UseCooldown;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:use_cooldown}: cooldown applied after use. A number sets
@@ -38,5 +39,16 @@ public final class UseCooldownComponentParser implements ComponentParser {
         if (cooldownSection != null)
             ParserSupport.readKey(cooldownSection, "CooldownGroup", cooldown::cooldownGroup);
         builder.data(DataComponentTypes.USE_COOLDOWN, cooldown.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var cooldown = WriterSupport.data(itemStack, DataComponentTypes.USE_COOLDOWN);
+        if (cooldown == null)
+            return;
+        ConfigurationSection cooldownSection = section.createSection("UseCooldown");
+        cooldownSection.set("Seconds", (double) cooldown.seconds());
+        WriterSupport.setKey(cooldownSection, "CooldownGroup", cooldown.cooldownGroup());
     }
 }

@@ -4,6 +4,9 @@ import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Item count (1 to 127).
@@ -22,5 +25,12 @@ public final class AmountComponentParser implements ComponentParser {
         if (amount < 1 || amount > 127)
             throw new ConfigurationFieldException("'Amount' field is not a valid amount");
         builder.amount(amount);
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        if (itemStack.getAmount() != 1)
+            section.set("Amount", itemStack.getAmount());
     }
 }

@@ -5,6 +5,9 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Fireworks;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
+import org.bukkit.FireworkEffect;
 
 /**
  * {@code minecraft:fireworks}: a firework rocket. {@code FlightDuration} is 0 to 255
@@ -38,5 +41,22 @@ public final class FireworksComponentParser implements ComponentParser {
             }
         }
         builder.data(DataComponentTypes.FIREWORKS, fireworks.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var fireworks = WriterSupport.data(itemStack, DataComponentTypes.FIREWORKS);
+        if (fireworks == null)
+            return;
+        ConfigurationSection fireworksSection = section.createSection("Fireworks");
+        fireworksSection.set("FlightDuration", fireworks.flightDuration());
+        if (fireworks.effects().isEmpty())
+            return;
+        ConfigurationSection explosionsSection = fireworksSection.createSection("Explosions");
+        int index = 1;
+        for (FireworkEffect effect : fireworks.effects()) {
+            FireworkExplosionComponentParser.writeExplosion(effect, explosionsSection.createSection(String.valueOf(index++)));
+        }
     }
 }

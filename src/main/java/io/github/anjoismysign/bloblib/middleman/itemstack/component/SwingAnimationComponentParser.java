@@ -6,6 +6,8 @@ import io.papermc.paper.datacomponent.item.SwingAnimation;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:attack_animation} ({@code AttackAnimation}) and
@@ -48,5 +50,16 @@ public final class SwingAnimationComponentParser implements ComponentParser {
             animation.type(ParserSupport.enumValue(SwingAnimation.Animation.class, animationType, path + ".Type"));
         ParserSupport.readInt(animationSection, "Duration", animation::duration);
         builder.data(type, animation.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var animation = WriterSupport.data(itemStack, type);
+        if (animation == null)
+            return;
+        ConfigurationSection animationSection = section.createSection(path);
+        animationSection.set("Type", animation.type().name());
+        animationSection.set("Duration", animation.duration());
     }
 }

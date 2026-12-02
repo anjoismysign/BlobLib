@@ -6,6 +6,7 @@ import org.bukkit.DyeColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:base_color}: base dye color of the banner on a shield.
@@ -21,5 +22,13 @@ public final class BaseColorComponentParser implements ComponentParser {
         @Nullable String color = section.getString("BaseColor");
         if (color != null)
             builder.data(DataComponentTypes.BASE_COLOR, ParserSupport.enumValue(DyeColor.class, color, "BaseColor"));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.BASE_COLOR);
+        if (v != null)
+            section.set("BaseColor", v.name());
     }
 }

@@ -4,6 +4,8 @@ import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:intangible_projectile}: fired projectiles cannot be picked up
@@ -19,5 +21,12 @@ public final class IntangibleProjectileComponentParser implements ComponentParse
                       @NotNull ItemStackBuilder builder) {
         if (section.getBoolean("IntangibleProjectile", false))
             builder.data(DataComponentTypes.INTANGIBLE_PROJECTILE);
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        if (WriterSupport.has(itemStack, DataComponentTypes.INTANGIBLE_PROJECTILE))
+            section.set("IntangibleProjectile", true);
     }
 }

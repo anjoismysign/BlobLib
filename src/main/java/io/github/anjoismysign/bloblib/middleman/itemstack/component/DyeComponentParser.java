@@ -6,6 +6,7 @@ import org.bukkit.DyeColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:dye}: the dye color this item acts as in recipes and interactions.
@@ -21,5 +22,13 @@ public final class DyeComponentParser implements ComponentParser {
         @Nullable String dye = section.getString("Dye");
         if (dye != null)
             builder.data(DataComponentTypes.DYE, ParserSupport.enumValue(DyeColor.class, dye, "Dye"));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.DYE);
+        if (v != null)
+            section.set("Dye", v.name());
     }
 }

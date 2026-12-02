@@ -4,6 +4,9 @@ import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:max_damage}: total durability.
@@ -22,5 +25,13 @@ public final class MaxDamageComponentParser implements ComponentParser {
         if (maxDamage < 0)
             throw new ConfigurationFieldException("'MaxDamage' field is not a valid max damage value");
         builder.maxDamage(maxDamage);
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.MAX_DAMAGE);
+        if (v != null)
+            section.set("MaxDamage", v);
     }
 }

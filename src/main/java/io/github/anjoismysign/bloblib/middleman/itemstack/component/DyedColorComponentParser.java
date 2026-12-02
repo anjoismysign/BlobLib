@@ -7,6 +7,7 @@ import org.bukkit.Color;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:dyed_color} on any item (unlike {@code Color}, which only
@@ -23,5 +24,13 @@ public final class DyedColorComponentParser implements ComponentParser {
         @Nullable Color color = ParserSupport.getColor(section, "DyedColor");
         if (color != null)
             builder.data(DataComponentTypes.DYED_COLOR, DyedItemColor.dyedItemColor(color));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.DYED_COLOR);
+        if (v != null)
+            section.set("DyedColor", WriterSupport.color(v.color()));
     }
 }

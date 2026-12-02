@@ -15,6 +15,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:equippable}: lets the item be equipped in a slot.
@@ -114,5 +116,26 @@ public final class EquippableComponentParser implements ComponentParser {
             case "offhand" -> EquipmentSlot.OFF_HAND;
             default -> ParserSupport.enumValue(EquipmentSlot.class, value, path);
         };
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var equippable = WriterSupport.data(itemStack, DataComponentTypes.EQUIPPABLE);
+        if (equippable == null)
+            return;
+        ConfigurationSection equippableSection = section.createSection("Equippable");
+        equippableSection.set("EquipmentSlot", equippable.slot().name());
+        WriterSupport.setKey(equippableSection, "EquipSound", equippable.equipSound());
+        WriterSupport.setKey(equippableSection, "AssetId", equippable.assetId());
+        WriterSupport.setKey(equippableSection, "CameraOverlay", equippable.cameraOverlay());
+        if (equippable.allowedEntities() != null)
+            equippableSection.set("AllowedEntities", WriterSupport.keySet(equippable.allowedEntities()));
+        equippableSection.set("Dispensable", equippable.dispensable());
+        equippableSection.set("Swappable", equippable.swappable());
+        equippableSection.set("DamageOnHurt", equippable.damageOnHurt());
+        equippableSection.set("EquipOnInteract", equippable.equipOnInteract());
+        equippableSection.set("CanBeSheared", equippable.canBeSheared());
+        WriterSupport.setKey(equippableSection, "ShearingSound", equippable.shearSound());
     }
 }

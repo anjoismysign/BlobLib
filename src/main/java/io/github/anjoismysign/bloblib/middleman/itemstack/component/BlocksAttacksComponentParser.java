@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:blocks_attacks}: the item blocks attacks like a shield.
@@ -92,5 +93,37 @@ public final class BlocksAttacksComponentParser implements ComponentParser {
         if (bypassedBy != null)
             blocks.bypassedBy(ParserSupport.tag(RegistryKey.DAMAGE_TYPE, bypassedBy, "BlocksAttacks.BypassedBy"));
         builder.data(DataComponentTypes.BLOCKS_ATTACKS, blocks.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var blocks = WriterSupport.data(itemStack, DataComponentTypes.BLOCKS_ATTACKS);
+        if (blocks == null)
+            return;
+        ConfigurationSection blocksSection = section.createSection("BlocksAttacks");
+        blocksSection.set("BlockDelaySeconds", (double) blocks.blockDelaySeconds());
+        blocksSection.set("DisableCooldownScale", (double) blocks.disableCooldownScale());
+        if (!blocks.damageReductions().isEmpty()) {
+            ConfigurationSection reductionsSection = blocksSection.createSection("DamageReductions");
+            int index = 1;
+            for (DamageReduction reduction : blocks.damageReductions()) {
+                ConfigurationSection reductionSection = reductionsSection.createSection(String.valueOf(index++));
+                if (reduction.type() != null)
+                    reductionSection.set("Types", WriterSupport.keySet(reduction.type()));
+                reductionSection.set("Base", (double) reduction.base());
+                reductionSection.set("Factor", (double) reduction.factor());
+                reductionSection.set("HorizontalBlockingAngle", (double) reduction.horizontalBlockingAngle());
+            }
+        }
+        ConfigurationSection itemDamageSection = blocksSection.createSection("ItemDamage");
+        itemDamageSection.set("Threshold", (double) blocks.itemDamage().threshold());
+        itemDamageSection.set("Base", (double) blocks.itemDamage().base());
+        itemDamageSection.set("Factor", (double) blocks.itemDamage().factor());
+        WriterSupport.setKey(blocksSection, "BlockSound", blocks.blockSound());
+        WriterSupport.setKey(blocksSection, "DisabledSound", blocks.disableSound());
+        // BypassedBy is read as a tag only
+        if (blocks.bypassedBy() != null && WriterSupport.isTag(blocks.bypassedBy()))
+            blocksSection.set("BypassedBy", WriterSupport.tag(blocks.bypassedBy()));
     }
 }

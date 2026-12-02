@@ -11,6 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:profile}: player profile and skin textures, used by player
@@ -89,5 +91,35 @@ public final class ProfileComponentParser implements ComponentParser {
             });
         }
         builder.resolvableProfile(profile.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var profile = WriterSupport.data(itemStack, DataComponentTypes.PROFILE);
+        if (profile == null)
+            return;
+        ConfigurationSection profileSection = section.createSection("Profile");
+        if (profile.name() != null)
+            profileSection.set("Name", profile.name());
+        if (profile.uuid() != null)
+            profileSection.set("Id", profile.uuid().toString());
+        if (!profile.properties().isEmpty()) {
+            ConfigurationSection propertiesSection = profileSection.createSection("Properties");
+            int index = 1;
+            for (ProfileProperty property : profile.properties()) {
+                ConfigurationSection propertySection = propertiesSection.createSection(String.valueOf(index++));
+                propertySection.set("Name", property.getName());
+                propertySection.set("Value", property.getValue());
+                if (property.getSignature() != null)
+                    propertySection.set("Signature", property.getSignature());
+            }
+        }
+        ResolvableProfile.SkinPatch patch = profile.skinPatch();
+        WriterSupport.setKey(profileSection, "Texture", patch.body());
+        WriterSupport.setKey(profileSection, "Cape", patch.cape());
+        WriterSupport.setKey(profileSection, "Elytra", patch.elytra());
+        if (patch.model() != null)
+            profileSection.set("Model", patch.model().name());
     }
 }

@@ -8,6 +8,8 @@ import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.enchantments.Enchantment;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:stored_enchantments}: inactive enchantments held by an
@@ -38,5 +40,16 @@ public final class StoredEnchantmentsComponentParser implements ComponentParser 
             }
         }
         builder.data(DataComponentTypes.STORED_ENCHANTMENTS, enchantments.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var enchantments = WriterSupport.data(itemStack, DataComponentTypes.STORED_ENCHANTMENTS);
+        if (enchantments == null || enchantments.enchantments().isEmpty())
+            return;
+        section.set("StoredEnchantments", enchantments.enchantments().entrySet().stream()
+                .map(entry -> WriterSupport.id(RegistryKey.ENCHANTMENT, entry.getKey()) + "," + entry.getValue())
+                .toList());
     }
 }

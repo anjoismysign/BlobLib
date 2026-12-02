@@ -8,6 +8,9 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
+import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
 
 /**
  * {@code minecraft:custom_model_data}: values read by item model definitions.
@@ -51,5 +54,29 @@ public final class CustomModelDataComponentParser implements ComponentParser {
         data.addStrings(dataSection.getStringList("Strings"));
         data.addColors(ParserSupport.getColors(dataSection, "Colors"));
         builder.data(DataComponentTypes.CUSTOM_MODEL_DATA, data.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var data = WriterSupport.data(itemStack, DataComponentTypes.CUSTOM_MODEL_DATA);
+        if (data == null)
+            return;
+        // TranslatableItem markers are added back when the TranslatableItem is built
+        List<String> strings = data.strings().stream()
+                .filter(string -> !string.startsWith(TranslatableItem.KEY_PREFIX))
+                .filter(string -> !string.startsWith(TranslatableItem.LOCALE_PREFIX))
+                .toList();
+        if (data.floats().isEmpty() && data.flags().isEmpty() && strings.isEmpty() && data.colors().isEmpty())
+            return;
+        ConfigurationSection dataSection = section.createSection("CustomModelData");
+        if (!data.floats().isEmpty())
+            dataSection.set("Floats", data.floats().stream().map(Float::doubleValue).toList());
+        if (!data.flags().isEmpty())
+            dataSection.set("Flags", data.flags());
+        if (!strings.isEmpty())
+            dataSection.set("Strings", strings);
+        if (!data.colors().isEmpty())
+            dataSection.set("Colors", WriterSupport.colors(data.colors()));
     }
 }

@@ -8,6 +8,7 @@ import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:container_loot}: unresolved loot table of a container item.
@@ -33,5 +34,16 @@ public final class ContainerLootComponentParser implements ComponentParser {
         if (lootSection.contains("Seed"))
             loot.seed(lootSection.getLong("Seed"));
         builder.data(DataComponentTypes.CONTAINER_LOOT, loot.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var loot = WriterSupport.data(itemStack, DataComponentTypes.CONTAINER_LOOT);
+        if (loot == null)
+            return;
+        ConfigurationSection lootSection = section.createSection("ContainerLoot");
+        lootSection.set("LootTable", WriterSupport.key(loot.lootTable()));
+        lootSection.set("Seed", loot.seed());
     }
 }

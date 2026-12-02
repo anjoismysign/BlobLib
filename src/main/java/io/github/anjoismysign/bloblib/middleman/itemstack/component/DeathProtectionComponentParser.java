@@ -5,6 +5,8 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.DeathProtection;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:death_protection}: saves the holder from dying, like a totem.
@@ -37,5 +39,18 @@ public final class DeathProtectionComponentParser implements ComponentParser {
             return;
         builder.data(DataComponentTypes.DEATH_PROTECTION,
                 DeathProtection.deathProtection(ConsumeEffectReader.read(protectionSection, "DeathEffects")));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var protection = WriterSupport.data(itemStack, DataComponentTypes.DEATH_PROTECTION);
+        if (protection == null)
+            return;
+        if (protection.deathEffects().isEmpty()) {
+            section.set("DeathProtection", true);
+            return;
+        }
+        WriterSupport.consumeEffects(section.createSection("DeathProtection"), "DeathEffects", protection.deathEffects());
     }
 }

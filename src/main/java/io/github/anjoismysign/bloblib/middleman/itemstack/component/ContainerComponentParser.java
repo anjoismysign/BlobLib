@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:container}: items in a container item's slots (0 to 255).
@@ -57,5 +58,20 @@ public final class ContainerComponentParser implements ComponentParser {
             }
         }
         builder.data(DataComponentTypes.CONTAINER, ItemContainerContents.containerContents(contents));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var container = WriterSupport.data(itemStack, DataComponentTypes.CONTAINER);
+        if (container == null)
+            return;
+        ConfigurationSection containerSection = section.createSection("Container");
+        List<ItemStack> contents = container.contents();
+        for (int slot = 0; slot < contents.size(); slot++) {
+            ItemStack item = contents.get(slot);
+            if (item != null && !item.isEmpty())
+                WriterSupport.item(containerSection, String.valueOf(slot), item);
+        }
     }
 }

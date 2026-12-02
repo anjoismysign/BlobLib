@@ -5,6 +5,8 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ChargedProjectiles;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:charged_projectiles}: projectiles loaded into a crossbow.
@@ -25,5 +27,13 @@ public final class ChargedProjectilesComponentParser implements ComponentParser 
             return;
         builder.data(DataComponentTypes.CHARGED_PROJECTILES,
                 ChargedProjectiles.chargedProjectiles(ParserSupport.getItems(section, "ChargedProjectiles")));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var projectiles = WriterSupport.data(itemStack, DataComponentTypes.CHARGED_PROJECTILES);
+        if (projectiles != null)
+            WriterSupport.items(section, "ChargedProjectiles", projectiles.projectiles());
     }
 }

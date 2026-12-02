@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:pot_decorations}: the item on each side of a decorated pot
@@ -36,5 +37,25 @@ public final class PotDecorationsComponentParser implements ComponentParser {
                                  @NotNull String path) {
         @Nullable String item = potSection.getString(path);
         return item == null ? null : ParserSupport.registryValue(RegistryKey.ITEM, item, "PotDecorations." + path);
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var pot = WriterSupport.data(itemStack, DataComponentTypes.POT_DECORATIONS);
+        if (pot == null)
+            return;
+        ConfigurationSection potSection = section.createSection("PotDecorations");
+        writeSide(potSection, "Back", pot.back());
+        writeSide(potSection, "Left", pot.left());
+        writeSide(potSection, "Right", pot.right());
+        writeSide(potSection, "Front", pot.front());
+    }
+
+    private static void writeSide(@NotNull ConfigurationSection potSection,
+                                  @NotNull String path,
+                                  @Nullable ItemType item) {
+        if (item != null)
+            potSection.set(path, WriterSupport.id(RegistryKey.ITEM, item));
     }
 }

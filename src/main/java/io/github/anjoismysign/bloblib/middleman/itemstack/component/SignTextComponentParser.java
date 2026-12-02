@@ -10,6 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 
 /**
  * {@code minecraft:sign_text_front} ({@code SignTextFront}) and
@@ -61,5 +63,17 @@ public final class SignTextComponentParser implements ComponentParser {
             text.color(ParserSupport.enumValue(DyeColor.class, color, path + ".Color"));
         ParserSupport.readBoolean(signSection, "HasGlowingText", text::hasGlowingText);
         builder.data(type, text.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var sign = WriterSupport.data(itemStack, type);
+        if (sign == null)
+            return;
+        ConfigurationSection signSection = section.createSection(path);
+        signSection.set("Messages", sign.lines().stream().map(line -> WriterSupport.text(section, line)).toList());
+        signSection.set("Color", sign.color().name());
+        signSection.set("HasGlowingText", sign.hasGlowingText());
     }
 }

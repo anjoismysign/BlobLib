@@ -5,6 +5,8 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.PiercingWeapon;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:piercing_weapon}: melee attacks hit every entity along a ray.
@@ -37,5 +39,18 @@ public final class PiercingWeaponComponentParser implements ComponentParser {
         ParserSupport.readKey(weaponSection, "Sound", weapon::sound);
         ParserSupport.readKey(weaponSection, "HitSound", weapon::hitSound);
         builder.data(DataComponentTypes.PIERCING_WEAPON, weapon.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var weapon = WriterSupport.data(itemStack, DataComponentTypes.PIERCING_WEAPON);
+        if (weapon == null)
+            return;
+        ConfigurationSection weaponSection = section.createSection("PiercingWeapon");
+        weaponSection.set("DealsKnockback", weapon.dealsKnockback());
+        weaponSection.set("Dismounts", weapon.dismounts());
+        WriterSupport.setKey(weaponSection, "Sound", weapon.sound());
+        WriterSupport.setKey(weaponSection, "HitSound", weapon.hitSound());
     }
 }

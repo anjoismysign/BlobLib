@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:lodestone_tracker}: the lodestone a compass points to.
@@ -74,5 +75,21 @@ public final class LodestoneTrackerComponentParser implements ComponentParser {
             return null;
         }
         return new Location(world, position.get(0), position.get(1), position.get(2));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var tracker = WriterSupport.data(itemStack, DataComponentTypes.LODESTONE_TRACKER);
+        if (tracker == null)
+            return;
+        ConfigurationSection trackerSection = section.createSection("LodestoneTracker");
+        trackerSection.set("Tracked", tracker.tracked());
+        @Nullable Location location = tracker.location();
+        if (location == null || location.getWorld() == null)
+            return;
+        ConfigurationSection targetSection = trackerSection.createSection("Target");
+        targetSection.set("Pos", List.of(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+        targetSection.set("Dimension", location.getWorld().getKey().asString());
     }
 }

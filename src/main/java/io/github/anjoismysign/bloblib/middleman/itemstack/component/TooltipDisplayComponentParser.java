@@ -11,6 +11,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
+import org.bukkit.inventory.ItemStack;
+import java.util.Comparator;
 
 /**
  * {@code minecraft:tooltip_display}: hides the whole tooltip or the tooltip lines
@@ -26,6 +28,21 @@ import java.util.Set;
  */
 @SuppressWarnings({"PatternValidation", "UnstableApiUsage"})
 public final class TooltipDisplayComponentParser implements ComponentParser {
+
+    /**
+     * What {@link ItemFlagsComponentParser} hides when {@code ShowAllItemFlags} is not set.
+     */
+    private static final Set<DataComponentType> DEFAULT_HIDDEN = Set.of(
+            DataComponentTypes.ATTRIBUTE_MODIFIERS,
+            DataComponentTypes.ENCHANTMENTS,
+            DataComponentTypes.CAN_BREAK,
+            DataComponentTypes.CAN_PLACE_ON,
+            DataComponentTypes.POTION_CONTENTS,
+            DataComponentTypes.POTION_DURATION_SCALE,
+            DataComponentTypes.DYED_COLOR,
+            DataComponentTypes.TRIM,
+            DataComponentTypes.UNBREAKABLE,
+            DataComponentTypes.STORED_ENCHANTMENTS);
     @Override
     public void parse(@NotNull ConfigurationSection section,
                       @NotNull ItemStackBuilder builder) {
@@ -47,5 +64,28 @@ public final class TooltipDisplayComponentParser implements ComponentParser {
                 .hideTooltip(hideTooltip)
                 .hiddenComponents(hidden)
                 .build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable TooltipDisplay display = itemStack.getData(DataComponentTypes.TOOLTIP_DISPLAY);
+        boolean hideTooltip = display != null && display.hideTooltip();
+        Set<DataComponentType> hidden = display == null ? Set.of() : display.hiddenComponents();
+        if (hideTooltip) {
+            // ItemFlags skips its default hiding when HideToolTip is set
+            section.set("HideToolTip", true);
+        } else if (hidden.equals(DEFAULT_HIDDEN)) {
+            // ItemFlags hides exactly these by default
+            return;
+        } else {
+            section.set("ShowAllItemFlags", true);
+        }
+        if (hidden.isEmpty())
+            return;
+        section.set("TooltipDisplay.HiddenComponents", hidden.stream()
+                .map(WriterSupport::id)
+                .sorted(Comparator.naturalOrder())
+                .toList());
     }
 }

@@ -5,6 +5,8 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.AttackRange;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:attack_range}: attack reach and hitbox margin of a weapon.
@@ -34,5 +36,20 @@ public final class AttackRangeComponentParser implements ComponentParser {
         ParserSupport.readFloat(rangeSection, "HitboxMargin", range::hitboxMargin);
         ParserSupport.readFloat(rangeSection, "MobFactor", range::mobFactor);
         builder.data(DataComponentTypes.ATTACK_RANGE, range.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var range = WriterSupport.data(itemStack, DataComponentTypes.ATTACK_RANGE);
+        if (range == null)
+            return;
+        ConfigurationSection rangeSection = section.createSection("AttackRange");
+        rangeSection.set("MinReach", (double) range.minReach());
+        rangeSection.set("MaxReach", (double) range.maxReach());
+        rangeSection.set("MinCreativeReach", (double) range.minCreativeReach());
+        rangeSection.set("MaxCreativeReach", (double) range.maxCreativeReach());
+        rangeSection.set("HitboxMargin", (double) range.hitboxMargin());
+        rangeSection.set("MobFactor", (double) range.mobFactor());
     }
 }

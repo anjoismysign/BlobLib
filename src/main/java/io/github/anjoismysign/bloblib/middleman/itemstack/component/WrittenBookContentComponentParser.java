@@ -7,6 +7,7 @@ import io.papermc.paper.datacomponent.item.WrittenBookContent;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:written_book_content}: a signed book. {@code Title} (up to 32
@@ -42,5 +43,19 @@ public final class WrittenBookContentComponentParser implements ComponentParser 
             book.addPage(ParserSupport.text(page, miniMessage));
         }
         builder.data(DataComponentTypes.WRITTEN_BOOK_CONTENT, book.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var book = WriterSupport.data(itemStack, DataComponentTypes.WRITTEN_BOOK_CONTENT);
+        if (book == null)
+            return;
+        ConfigurationSection bookSection = section.createSection("WrittenBookContent");
+        bookSection.set("Title", book.title().raw());
+        bookSection.set("Author", book.author());
+        bookSection.set("Generation", book.generation());
+        bookSection.set("Resolved", book.resolved());
+        bookSection.set("Pages", book.pages().stream().map(page -> WriterSupport.text(section, page.raw())).toList());
     }
 }

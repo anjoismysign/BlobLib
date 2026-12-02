@@ -3,6 +3,9 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:max_stack_size} (1 to 99).
@@ -17,5 +20,13 @@ public final class MaxStackSizeComponentParser implements ComponentParser {
                       @NotNull ItemStackBuilder builder) {
         if (section.isInt("MaxStackSize"))
             builder.maxStackSize(section.getInt("MaxStackSize"));
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.MAX_STACK_SIZE);
+        if (v != null)
+            section.set("MaxStackSize", v);
     }
 }

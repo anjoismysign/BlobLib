@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code minecraft:firework_explosion}: the explosion of a firework star.
@@ -54,5 +55,24 @@ public final class FireworkExplosionComponentParser implements ComponentParser {
                 .trail(explosionSection.getBoolean("HasTrail", false))
                 .flicker(explosionSection.getBoolean("HasTwinkle", false))
                 .build();
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var explosion = WriterSupport.data(itemStack, DataComponentTypes.FIREWORK_EXPLOSION);
+        if (explosion != null)
+            writeExplosion(explosion, section.createSection("FireworkExplosion"));
+    }
+
+    static void writeExplosion(@NotNull FireworkEffect explosion,
+                               @NotNull ConfigurationSection explosionSection) {
+        explosionSection.set("Shape", explosion.getType().name());
+        if (!explosion.getColors().isEmpty())
+            explosionSection.set("Colors", WriterSupport.colors(explosion.getColors()));
+        if (!explosion.getFadeColors().isEmpty())
+            explosionSection.set("FadeColors", WriterSupport.colors(explosion.getFadeColors()));
+        explosionSection.set("HasTrail", explosion.hasTrail());
+        explosionSection.set("HasTwinkle", explosion.hasFlicker());
     }
 }

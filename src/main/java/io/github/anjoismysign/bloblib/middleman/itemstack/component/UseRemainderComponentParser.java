@@ -29,4 +29,12 @@ public final class UseRemainderComponentParser implements ComponentParser {
         if (remainder != null)
             builder.data(DataComponentTypes.USE_REMAINDER, UseRemainder.useRemainder(remainder));
     }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var remainder = WriterSupport.data(itemStack, DataComponentTypes.USE_REMAINDER);
+        if (remainder != null && !remainder.transformInto().isEmpty())
+            WriterSupport.item(section, "UseRemainder", remainder.transformInto());
+    }
 }

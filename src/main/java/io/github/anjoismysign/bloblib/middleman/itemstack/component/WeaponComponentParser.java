@@ -5,6 +5,8 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Weapon;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code minecraft:weapon}: the item takes durability damage per attack.
@@ -33,5 +35,16 @@ public final class WeaponComponentParser implements ComponentParser {
         ParserSupport.readInt(weaponSection, "ItemDamagePerAttack", weapon::itemDamagePerAttack);
         ParserSupport.readFloat(weaponSection, "DisableBlockingForSeconds", weapon::disableBlockingForSeconds);
         builder.data(DataComponentTypes.WEAPON, weapon.build());
+    }
+
+    @Override
+    public void write(@NotNull ItemStack itemStack,
+                      @NotNull ConfigurationSection section) {
+        @Nullable var weapon = WriterSupport.data(itemStack, DataComponentTypes.WEAPON);
+        if (weapon == null)
+            return;
+        ConfigurationSection weaponSection = section.createSection("Weapon");
+        weaponSection.set("ItemDamagePerAttack", weapon.itemDamagePerAttack());
+        weaponSection.set("DisableBlockingForSeconds", (double) weapon.disableBlockingForSeconds());
     }
 }
