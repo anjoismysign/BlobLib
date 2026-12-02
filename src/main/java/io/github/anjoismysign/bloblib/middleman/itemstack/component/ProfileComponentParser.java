@@ -3,6 +3,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
@@ -95,7 +96,8 @@ public final class ProfileComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var profile = WriterSupport.data(itemStack, DataComponentTypes.PROFILE);
         if (profile == null)
             return;

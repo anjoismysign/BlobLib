@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +24,8 @@ public final class BreakSoundComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.BREAK_SOUND);
         if (v != null)
             section.set("BreakSound", WriterSupport.key(v));

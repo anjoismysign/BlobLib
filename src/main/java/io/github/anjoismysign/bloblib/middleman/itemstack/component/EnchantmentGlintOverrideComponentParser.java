@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.bukkit.inventory.ItemStack;
@@ -24,7 +25,8 @@ public final class EnchantmentGlintOverrideComponentParser implements ComponentP
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
         if (v != null)
             section.set("EnchantmentGlintOverride", v);

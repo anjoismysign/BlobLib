@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.SeededContainerLoot;
 import net.kyori.adventure.key.Key;
@@ -38,7 +39,8 @@ public final class ContainerLootComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var loot = WriterSupport.data(itemStack, DataComponentTypes.CONTAINER_LOOT);
         if (loot == null)
             return;

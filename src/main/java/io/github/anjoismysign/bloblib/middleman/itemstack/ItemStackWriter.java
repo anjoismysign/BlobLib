@@ -33,8 +33,9 @@ import java.util.Objects;
  *     written next to them, since their provider builds everything else.</li>
  *     <li>A player head whose profile is nothing but a skin URL is written as
  *     {@code Material: HEAD-<url>}. Its other components are written as usual.</li>
- *     <li>Display name, item name and lore are written as MiniMessage, with
- *     {@code minimessage: true}.</li>
+ *     <li>Text (display name, item name, lore, book pages, sign lines, attribute
+ *     displays) follows the {@link TextFormat}: MiniMessage with
+ *     {@code minimessage: true} by default, or legacy {@code &} codes.</li>
  *     <li>Every data component is written by the {@link ComponentParser#write} of the
  *     parsers in {@link ComponentParserRegistry}. A component that keeps the default
  *     of its item type is not written.</li>
@@ -49,16 +50,40 @@ public final class ItemStackWriter {
     }
 
     /**
-     * Writes an ItemStack into a new section.
+     * Writes an ItemStack into a new section, with text as MiniMessage.
      *
      * @param itemStack The ItemStack to write
      * @return The written {@code ItemStack} section
      */
     @NotNull
     public static ConfigurationSection write(@NotNull ItemStack itemStack) {
+        return write(itemStack, TextFormat.MINI_MESSAGE);
+    }
+
+    /**
+     * Writes an ItemStack into a new section.
+     *
+     * @param itemStack The ItemStack to write
+     * @param format    How text is written
+     * @return The written {@code ItemStack} section
+     */
+    @NotNull
+    public static ConfigurationSection write(@NotNull ItemStack itemStack,
+                                             @NotNull TextFormat format) {
         MemoryConfiguration section = new MemoryConfiguration();
-        write(itemStack, section);
+        write(itemStack, section, format);
         return section;
+    }
+
+    /**
+     * Writes an ItemStack into a section, with text as MiniMessage.
+     *
+     * @param itemStack The ItemStack to write
+     * @param section   The {@code ItemStack} section to write into
+     */
+    public static void write(@NotNull ItemStack itemStack,
+                             @NotNull ConfigurationSection section) {
+        write(itemStack, section, TextFormat.MINI_MESSAGE);
     }
 
     /**
@@ -66,11 +91,16 @@ public final class ItemStackWriter {
      *
      * @param itemStack The ItemStack to write
      * @param section   The {@code ItemStack} section to write into
+     * @param format    How text is written: {@link TextFormat#MINI_MESSAGE} (lossless,
+     *                  marks {@code minimessage: true}) or {@link TextFormat#LEGACY}
+     *                  ({@code &} codes, read through {@link io.github.anjoismysign.bloblib.utility.TextColor#PARSE})
      */
     public static void write(@NotNull ItemStack itemStack,
-                             @NotNull ConfigurationSection section) {
+                             @NotNull ConfigurationSection section,
+                             @NotNull TextFormat format) {
         Objects.requireNonNull(itemStack, "'itemStack' cannot be null");
         Objects.requireNonNull(section, "'section' cannot be null");
+        Objects.requireNonNull(format, "'format' cannot be null");
         if (itemStack.isEmpty())
             throw new IllegalArgumentException("'itemStack' is empty");
 
@@ -90,16 +120,16 @@ public final class ItemStackWriter {
 
         @Nullable Component displayName = WriterSupport.data(itemStack, DataComponentTypes.CUSTOM_NAME);
         if (displayName != null)
-            section.set("DisplayName", WriterSupport.text(section, displayName));
+            section.set("DisplayName", WriterSupport.text(section, format, displayName));
         @Nullable Component itemName = WriterSupport.data(itemStack, DataComponentTypes.ITEM_NAME);
         if (itemName != null)
-            section.set("ItemName", WriterSupport.text(section, itemName));
+            section.set("ItemName", WriterSupport.text(section, format, itemName));
         @Nullable ItemLore lore = WriterSupport.data(itemStack, DataComponentTypes.LORE);
         if (lore != null && !lore.lines().isEmpty())
-            section.set("Lore", lore.lines().stream().map(line -> WriterSupport.text(section, line)).toList());
+            section.set("Lore", lore.lines().stream().map(line -> WriterSupport.text(section, format, line)).toList());
 
         for (ComponentParser parser : ComponentParserRegistry.parsers()) {
-            parser.write(itemStack, section);
+            parser.write(itemStack, section, format);
         }
         // HEAD- already carries the profile
         if (headUrl != null)

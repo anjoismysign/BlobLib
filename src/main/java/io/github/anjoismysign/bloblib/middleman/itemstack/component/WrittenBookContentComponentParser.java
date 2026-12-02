@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.WrittenBookContent;
 import org.bukkit.configuration.ConfigurationSection;
@@ -47,7 +48,8 @@ public final class WrittenBookContentComponentParser implements ComponentParser 
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var book = WriterSupport.data(itemStack, DataComponentTypes.WRITTEN_BOOK_CONTENT);
         if (book == null)
             return;
@@ -56,6 +58,6 @@ public final class WrittenBookContentComponentParser implements ComponentParser 
         bookSection.set("Author", book.author());
         bookSection.set("Generation", book.generation());
         bookSection.set("Resolved", book.resolved());
-        bookSection.set("Pages", book.pages().stream().map(page -> WriterSupport.text(section, page.raw())).toList());
+        bookSection.set("Pages", book.pages().stream().map(page -> WriterSupport.text(section, format, page.raw())).toList());
     }
 }

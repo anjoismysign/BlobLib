@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
@@ -68,7 +69,8 @@ public final class TooltipDisplayComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable TooltipDisplay display = itemStack.getData(DataComponentTypes.TOOLTIP_DISPLAY);
         boolean hideTooltip = display != null && display.hideTooltip();
         Set<DataComponentType> hidden = display == null ? Set.of() : display.hiddenComponents();

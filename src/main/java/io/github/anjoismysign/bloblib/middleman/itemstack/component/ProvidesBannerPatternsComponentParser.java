@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.set.RegistryKeySet;
@@ -29,7 +30,8 @@ public final class ProvidesBannerPatternsComponentParser implements ComponentPar
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var v = WriterSupport.data(itemStack, DataComponentTypes.PROVIDES_BANNER_PATTERNS);
         if (v != null)
             section.set("ProvidesBannerPatterns", WriterSupport.keySet(v));

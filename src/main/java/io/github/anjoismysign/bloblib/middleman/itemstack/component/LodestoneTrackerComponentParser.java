@@ -3,6 +3,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.LodestoneTracker;
 import net.kyori.adventure.key.Key;
@@ -79,7 +80,8 @@ public final class LodestoneTrackerComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var tracker = WriterSupport.data(itemStack, DataComponentTypes.LODESTONE_TRACKER);
         if (tracker == null)
             return;

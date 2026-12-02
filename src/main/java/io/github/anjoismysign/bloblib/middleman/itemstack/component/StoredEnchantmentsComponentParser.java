@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemEnchantments;
 import io.papermc.paper.registry.RegistryKey;
@@ -44,7 +45,8 @@ public final class StoredEnchantmentsComponentParser implements ComponentParser 
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var enchantments = WriterSupport.data(itemStack, DataComponentTypes.STORED_ENCHANTMENTS);
         if (enchantments == null || enchantments.enchantments().isEmpty())
             return;

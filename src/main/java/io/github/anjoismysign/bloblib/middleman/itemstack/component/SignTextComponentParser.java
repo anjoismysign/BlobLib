@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.item.SignText;
 import org.bukkit.DyeColor;
@@ -67,12 +68,13 @@ public final class SignTextComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var sign = WriterSupport.data(itemStack, type);
         if (sign == null)
             return;
         ConfigurationSection signSection = section.createSection(path);
-        signSection.set("Messages", sign.lines().stream().map(line -> WriterSupport.text(section, line)).toList());
+        signSection.set("Messages", sign.lines().stream().map(line -> WriterSupport.text(section, format, line)).toList());
         signSection.set("Color", sign.color().name());
         signSection.set("HasGlowingText", sign.hasGlowingText());
     }

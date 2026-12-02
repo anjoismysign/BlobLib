@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemContainerContents;
 import org.bukkit.configuration.ConfigurationSection;
@@ -62,7 +63,8 @@ public final class ContainerComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var container = WriterSupport.data(itemStack, DataComponentTypes.CONTAINER);
         if (container == null)
             return;
@@ -71,7 +73,7 @@ public final class ContainerComponentParser implements ComponentParser {
         for (int slot = 0; slot < contents.size(); slot++) {
             ItemStack item = contents.get(slot);
             if (item != null && !item.isEmpty())
-                WriterSupport.item(containerSection, String.valueOf(slot), item);
+                WriterSupport.item(containerSection, String.valueOf(slot), item, format);
         }
     }
 }

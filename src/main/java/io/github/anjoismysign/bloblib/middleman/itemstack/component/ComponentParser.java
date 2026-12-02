@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -35,12 +36,16 @@ public interface ComponentParser {
      * Implementations must do nothing when {@code itemStack} keeps the default
      * value of the component for its item type (see {@link WriterSupport#data}),
      * so that defaults are not copied into the written section.
+     * Text is written through {@link WriterSupport#text}, and nested items through
+     * {@link WriterSupport#item}, so both follow {@code format}.
      * The default implementation writes nothing.
      *
      * @param itemStack the item being written
      * @param section   the {@code ItemStack} section being written
+     * @param format    how text is written
      */
     default void write(@NotNull ItemStack itemStack,
-                       @NotNull ConfigurationSection section) {
+                       @NotNull ConfigurationSection section,
+                       @NotNull TextFormat format) {
     }
 }

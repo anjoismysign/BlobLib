@@ -3,6 +3,7 @@ package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
 import io.papermc.paper.datacomponent.item.attribute.AttributeModifierDisplay;
 import io.papermc.paper.registry.RegistryKey;
@@ -145,7 +146,8 @@ public final class AttributesComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var modifiers = WriterSupport.data(itemStack, DataComponentTypes.ATTRIBUTE_MODIFIERS);
         if (modifiers == null || modifiers.modifiers().isEmpty())
             return;
@@ -164,7 +166,7 @@ public final class AttributesComponentParser implements ComponentParser {
                 case AttributeModifierDisplay.OverrideText override -> {
                     ConfigurationSection displaySection = attributeSection.createSection("Display");
                     displaySection.set("Type", "OVERRIDE");
-                    displaySection.set("Value", WriterSupport.text(section, override.text()));
+                    displaySection.set("Value", WriterSupport.text(section, format, override.text()));
                 }
                 default -> {
                 }

@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ChargedProjectiles;
 import org.bukkit.configuration.ConfigurationSection;
@@ -31,9 +32,10 @@ public final class ChargedProjectilesComponentParser implements ComponentParser 
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var projectiles = WriterSupport.data(itemStack, DataComponentTypes.CHARGED_PROJECTILES);
         if (projectiles != null)
-            WriterSupport.items(section, "ChargedProjectiles", projectiles.projectiles());
+            WriterSupport.items(section, "ChargedProjectiles", projectiles.projectiles(), format);
     }
 }

@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackBuilder;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.UseRemainder;
 import org.bukkit.configuration.ConfigurationSection;
@@ -32,9 +33,10 @@ public final class UseRemainderComponentParser implements ComponentParser {
 
     @Override
     public void write(@NotNull ItemStack itemStack,
-                      @NotNull ConfigurationSection section) {
+                      @NotNull ConfigurationSection section,
+                      @NotNull TextFormat format) {
         @Nullable var remainder = WriterSupport.data(itemStack, DataComponentTypes.USE_REMAINDER);
         if (remainder != null && !remainder.transformInto().isEmpty())
-            WriterSupport.item(section, "UseRemainder", remainder.transformInto());
+            WriterSupport.item(section, "UseRemainder", remainder.transformInto(), format);
     }
 }

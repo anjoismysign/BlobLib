@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.middleman.itemstack.component;
 
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackWriter;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.item.consumable.ConsumeEffect;
 import io.papermc.paper.registry.RegistryAccess;
@@ -10,7 +11,6 @@ import io.papermc.paper.registry.set.RegistryKeySet;
 import io.papermc.paper.registry.tag.Tag;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Color;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
@@ -143,18 +143,23 @@ public final class WriterSupport {
     }
 
     /**
-     * Serializes a text component as MiniMessage and marks the item section as
-     * {@code minimessage: true}, so {@link ParserSupport#text} reads it back as is.
+     * Serializes a text component in {@code format}, so {@link ParserSupport#text}
+     * and {@link io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackReader}
+     * read it back. For {@link TextFormat#MINI_MESSAGE} the item section is marked
+     * {@code minimessage: true}.
      *
      * @param itemSection the item section that owns the text
+     * @param format      how the text is written
      * @param component   the text
-     * @return the MiniMessage string
+     * @return the serialized text
      */
     @NotNull
     public static String text(@NotNull ConfigurationSection itemSection,
+                              @NotNull TextFormat format,
                               @NotNull Component component) {
-        itemSection.set("minimessage", true);
-        return MiniMessage.miniMessage().serialize(component);
+        if (format.isMiniMessage())
+            itemSection.set("minimessage", true);
+        return format.serialize(component);
     }
 
     /**
@@ -177,9 +182,10 @@ public final class WriterSupport {
      */
     public static void item(@NotNull ConfigurationSection section,
                             @NotNull String path,
-                            @NotNull ItemStack itemStack) {
+                            @NotNull ItemStack itemStack,
+                            @NotNull TextFormat format) {
         MemoryConfiguration written = new MemoryConfiguration();
-        ItemStackWriter.write(itemStack, written);
+        ItemStackWriter.write(itemStack, written, format);
         Set<String> keys = written.getKeys(false);
         if (keys.size() == 1 && keys.contains("Material")) {
             section.set(path, written.getString("Material"));
@@ -197,13 +203,14 @@ public final class WriterSupport {
      */
     public static void items(@NotNull ConfigurationSection section,
                              @NotNull String path,
-                             @NotNull List<ItemStack> items) {
+                             @NotNull List<ItemStack> items,
+                             @NotNull TextFormat format) {
         ConfigurationSection itemsSection = section.createSection(path);
         int index = 1;
         for (ItemStack item : items) {
             if (item == null || item.isEmpty())
                 continue;
-            item(itemsSection, String.valueOf(index++), item);
+            item(itemsSection, String.valueOf(index++), item, format);
         }
     }
 

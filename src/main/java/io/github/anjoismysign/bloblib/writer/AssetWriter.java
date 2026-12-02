@@ -7,6 +7,7 @@ import io.github.anjoismysign.bloblib.area.AreaIO;
 import io.github.anjoismysign.bloblib.area.BoxArea;
 import io.github.anjoismysign.bloblib.area.WorldGuardArea;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackWriter;
+import io.github.anjoismysign.bloblib.middleman.itemstack.TextFormat;
 import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
 import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
@@ -71,18 +72,32 @@ public enum AssetWriter {
     }
 
     /**
+     * Writes a TranslatableItem made from an ItemStack, with text as MiniMessage.
+     *
+     * @see #writeTranslatableItem(ItemStack, String, Path, TextFormat)
+     */
+    public void writeTranslatableItem(@NotNull ItemStack itemStack,
+                                      @NotNull String key,
+                                      @NotNull Path path) {
+        writeTranslatableItem(itemStack, key, path, TextFormat.MINI_MESSAGE);
+    }
+
+    /**
      * Writes a TranslatableItem made from an ItemStack. See {@link ItemStackWriter}
      * for how the ItemStack is mapped.
      *
      * @param itemStack The ItemStack the TranslatableItem builds
      * @param key       The key of the TranslatableItem
      * @param path      The file to write into, or the directory to write a new file at
+     * @param format    How text is written: MiniMessage or legacy {@code &} codes
      */
     public void writeTranslatableItem(@NotNull ItemStack itemStack,
                                       @NotNull String key,
-                                      @NotNull Path path) {
+                                      @NotNull Path path,
+                                      @NotNull TextFormat format) {
         Objects.requireNonNull(itemStack, "'itemStack' cannot be null");
-        write(path, key, section -> ItemStackWriter.write(itemStack, section.createSection("ItemStack")));
+        Objects.requireNonNull(format, "'format' cannot be null");
+        write(path, key, section -> ItemStackWriter.write(itemStack, section.createSection("ItemStack"), format));
     }
 
     /**
@@ -172,6 +187,18 @@ public enum AssetWriter {
     }
 
     /**
+     * Writes a BlobInventory, with the text of its non-TranslatableItem buttons as MiniMessage.
+     *
+     * @see #writeBlobInventory(Inventory, String, String, Path, TextFormat)
+     */
+    public void writeBlobInventory(@NotNull Inventory inventory,
+                                   @NotNull String key,
+                                   @NotNull String title,
+                                   @NotNull Path path) {
+        writeBlobInventory(inventory, key, title, path, TextFormat.MINI_MESSAGE);
+    }
+
+    /**
      * Writes a BlobInventory made from an Inventory's contents.
      * <p>
      * Slots that hold the same ItemStack become one button, and buttons are keyed
@@ -185,13 +212,17 @@ public enum AssetWriter {
      * @param key       The key of the BlobInventory
      * @param title     The title of the BlobInventory, with legacy {@code &} color codes
      * @param path      The file to write into, or the directory to write a new file at
+     * @param format    How the text of non-TranslatableItem buttons is written:
+     *                  MiniMessage or legacy {@code &} codes
      */
     public void writeBlobInventory(@NotNull Inventory inventory,
                                    @NotNull String key,
                                    @NotNull String title,
-                                   @NotNull Path path) {
+                                   @NotNull Path path,
+                                   @NotNull TextFormat format) {
         Objects.requireNonNull(inventory, "'inventory' cannot be null");
         Objects.requireNonNull(title, "'title' cannot be null");
+        Objects.requireNonNull(format, "'format' cannot be null");
         int size = inventory.getSize();
         if (size < 9 || size > 54 || size % 9 != 0)
             throw new IllegalArgumentException("Inventory size must be 9, 18, 27, 36, 45 or 54, but is " + size);
@@ -218,7 +249,7 @@ public enum AssetWriter {
                     if (button.item.getAmount() != button.translatableItem.get().getAmount())
                         buttonSection.set("Amount", button.item.getAmount());
                 } else {
-                    ItemStackWriter.write(button.item, buttonSection.createSection("ItemStack"));
+                    ItemStackWriter.write(button.item, buttonSection.createSection("ItemStack"), format);
                 }
                 buttonSection.set("Slot", slots(button.slots));
             }
