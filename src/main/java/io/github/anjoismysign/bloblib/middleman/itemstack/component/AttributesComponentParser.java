@@ -33,7 +33,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
  *     <li>{@code EquipmentSlotGroup}: any, hand, armor, mainhand, offhand, head,
  *     chest, legs, feet, body or saddle. Defaults to any.</li>
  *     <li>{@code Id}: namespaced modifier id. {@code Name} sets an id in the BlobLib
- *     namespace instead. A random id is used when both are omitted.</li>
+ *     namespace instead, or in its own namespace if it has one ({@code "mypack:speed"}). A random id is used when both are omitted.</li>
  *     <li>{@code Display}: DEFAULT, HIDDEN, or a section with {@code Type: OVERRIDE}
  *     and {@code Value} (text, MiniMessage when the item uses {@code minimessage}).</li>
  * </ul>
@@ -92,8 +92,18 @@ public final class AttributesComponentParser implements ComponentParser {
         @Nullable Key id = ParserSupport.getKey(attributeSection, "Id");
         if (id != null)
             return new NamespacedKey(id.namespace(), id.value());
-        String name = attributeSection.getString("Name", UUID.randomUUID().toString());
-        return new NamespacedKey(BlobLib.getInstance(), name);
+        @Nullable String name = attributeSection.getString("Name");
+        if (name == null)
+            return new NamespacedKey(BlobLib.getInstance(), UUID.randomUUID().toString());
+        String namePath = path + ".Name";
+        if (name.indexOf(':') >= 0) {
+            Key key = ParserSupport.key(name, namePath);
+            return new NamespacedKey(key.namespace(), key.value());
+        }
+        @Nullable NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT), BlobLib.getInstance());
+        if (key == null)
+            throw new ConfigurationFieldException("'" + namePath + "' is not a valid key: " + name);
+        return key;
     }
 
     @NotNull
