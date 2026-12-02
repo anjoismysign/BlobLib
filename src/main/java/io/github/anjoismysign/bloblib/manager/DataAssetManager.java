@@ -23,6 +23,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetManager<T> {
     private final File assetDirectory;
@@ -138,7 +139,7 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
     private void loadYamlConfiguration(File file) {
         String fileName = FilenameUtils.removeExtension(file.getName());
         String filePath = file.getPath();
-        YamlConfiguration yamlConfiguration = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yamlConfiguration = AssetFiles.load(file);
         if (filter.test(yamlConfiguration)) {
             try {
                 T asset = readFunction.apply(yamlConfiguration, fileName);
@@ -170,7 +171,7 @@ public class DataAssetManager<T extends DataAsset> implements BlobLibDataAssetMa
     private void loadYamlConfiguration(File file, BlobPlugin plugin) {
         String fileName = FilenameUtils.removeExtension(file.getName());
         String filePath = file.getPath();
-        YamlConfiguration yamlConfiguration = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yamlConfiguration = AssetFiles.load(file);
         if (filter.test(yamlConfiguration)) {
             try {
                 T asset = readFunction.apply(yamlConfiguration, fileName);

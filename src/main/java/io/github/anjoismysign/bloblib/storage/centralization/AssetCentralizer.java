@@ -186,6 +186,36 @@ public enum AssetCentralizer {
     }
 
     /**
+     * Records that a centralized file was replaced by another one in the same asset
+     * directory, such as when it is converted between YAML and JSON, so reverting
+     * moves the new file back. Does nothing if {@code from} was not tracked.
+     *
+     * @param from The file that no longer exists
+     * @param to   The file that replaced it
+     */
+    public synchronized void trackRenamed(@NotNull File from, @NotNull File to) {
+        if (!Files.isRegularFile(getIndexPath()))
+            return;
+        Path source = from.toPath().toAbsolutePath().normalize();
+        Path target = to.toPath().toAbsolutePath().normalize();
+        for (DataAssetType assetType : DataAssetType.values()) {
+            if (!isCentralizable(assetType))
+                continue;
+            Path directory = getCentralDirectory(assetType).toPath().toAbsolutePath().normalize();
+            if (!source.startsWith(directory) || !target.startsWith(directory))
+                continue;
+            try {
+                CentralizationIndex index = CentralizationIndex.read(getIndexPath());
+                if (index.rename(assetType, relativize(directory, source), relativize(directory, target)))
+                    index.save();
+            } catch (IOException exception) {
+                blobLib().getLogger().severe("Could not track renamed centralized asset " + target + ": " + exception.getMessage());
+            }
+            return;
+        }
+    }
+
+    /**
      * Moves every asset inside BlobPlugins' asset directories to BlobLib's directory.
      * All-or-nothing.
      *

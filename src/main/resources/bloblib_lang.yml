@@ -23,6 +23,12 @@ BlobLib:
     BlobSound: System.Alert
   Centralization-Nothing-To-Revert:
     Chat: '&7There are no centralized assets to revert.'
+  Assets-Converted:
+    Chat: '&7Converted &l%amount% &7asset file(s) to &f%format%&7 and reloaded.'
+    BlobSound: System.Done
+  Assets-Convert-Issues:
+    Chat: '&c&l%amount% &casset file(s) were skipped or could not be converted, check the console.'
+    BlobSound: System.Alert
   Updater-Available:
     Chat: '&7A new version &8(%version%) &7of %randomColor%%plugin% &7is available.
       You may type %randomColor%''/bloblib update %plugin%'''

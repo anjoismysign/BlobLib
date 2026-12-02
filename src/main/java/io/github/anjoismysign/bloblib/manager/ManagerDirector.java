@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.logging.Logger;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 public abstract class ManagerDirector implements IManagerDirector {
     private final BlobPlugin plugin;
@@ -319,7 +320,7 @@ public abstract class ManagerDirector implements IManagerDirector {
             path = new File(path + "/" + fileName.replace(end, ""));
             fileName = end;
         }
-        File file = new File(path + "/" + fileName);
+        File file = AssetFiles.existing(new File(path + "/" + fileName));
         boolean successful = false;
         String extension = FilenameUtils.getExtension(fileName);
         boolean isFresh = !file.exists();

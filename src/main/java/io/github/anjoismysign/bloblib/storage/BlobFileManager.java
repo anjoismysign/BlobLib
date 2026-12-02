@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 /**
  * @author anjoismysign
@@ -139,6 +140,7 @@ public class BlobFileManager extends Manager implements IFileManager {
     public boolean updateYAML(File file, String path) {
         if (path == null)
             path = file.getName();
+        file = AssetFiles.existing(file);
         String fileName = FilenameUtils.removeExtension(file.getName());
         file.getParentFile().mkdirs();
         try {
@@ -228,6 +230,7 @@ public class BlobFileManager extends Manager implements IFileManager {
                 if (optional.isPresent()) {
                     @Nullable File file = getFile(assetType.getDefaultFileKey());
                     Objects.requireNonNull(file, "No default file for DataAssetType: " + assetType.name());
+                    file = AssetFiles.existing(file);
                     file.getParentFile().mkdirs();
                     boolean isFresh = file.createNewFile();
                     ResourceUtil.updateYml(getDirectory(assetType), File.separator + "temp" + path, path, file, plugin);
@@ -258,7 +261,7 @@ public class BlobFileManager extends Manager implements IFileManager {
         File directory = new File(pluginDirectory.getPath() + path);
         try {
             Files.createDirectories(directory.toPath());
-            File file = new File(directory + File.separator + fileName + ".yml");
+            File file = AssetFiles.existing(new File(directory + File.separator + fileName + ".yml"));
             Optional<InputStream> optional = Optional.ofNullable(getPlugin().getResource(fileName + ".yml"));
             if (optional.isPresent()) {
                 try {

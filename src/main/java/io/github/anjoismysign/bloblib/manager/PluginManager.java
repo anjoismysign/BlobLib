@@ -15,14 +15,17 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author anjoismysign
@@ -282,6 +285,21 @@ public class PluginManager {
     public void reload() {
         plugins.values().forEach(BlobPlugin::blobLibReload);
         managers.values().forEach(Manager::reload);
+    }
+
+    /**
+     * Gets the directories of every custom asset manager added through
+     * {@link #addAssetManager}, {@link #addGeneratorManager} and {@link #addIdentityManager}.
+     *
+     * @return The directories, without duplicates
+     */
+    @NotNull
+    public Set<File> getCustomAssetDirectories() {
+        Set<File> directories = new LinkedHashSet<>();
+        assetManagers.values().forEach(manager -> directories.add(manager.directory()));
+        generatorManagers.values().forEach(manager -> directories.add(manager.directory()));
+        identityManagers.values().forEach(manager -> directories.add(manager.directory()));
+        return directories;
     }
 
     /**

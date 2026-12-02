@@ -131,6 +131,22 @@ public final class CentralizationIndex {
         entries.remove(entry.key());
     }
 
+    /**
+     * Moves an entry to a new relative path, keeping its plugin, origin and timestamp.
+     *
+     * @return whether an entry was tracked at {@code fromPath}
+     */
+    public boolean rename(@NotNull DataAssetType assetType,
+                          @NotNull String fromPath,
+                          @NotNull String toPath) {
+        @Nullable Entry entry = entries.remove(key(assetType, fromPath));
+        if (entry == null)
+            return false;
+        Entry renamed = new Entry(entry.plugin(), assetType, toPath, entry.origin(), entry.timestamp());
+        entries.put(renamed.key(), renamed);
+        return true;
+    }
+
     @NotNull
     public Collection<Entry> entries() {
         return Collections.unmodifiableCollection(new ArrayList<>(entries.values()));

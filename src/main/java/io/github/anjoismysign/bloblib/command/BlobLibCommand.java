@@ -21,6 +21,7 @@ import io.github.anjoismysign.bloblib.message.BlobMessage;
 import io.github.anjoismysign.bloblib.message.BlobSound;
 import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
+import io.github.anjoismysign.bloblib.storage.AssetConverter;
 import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
 import io.github.anjoismysign.bloblib.translatable.TranslatablePositionable;
@@ -28,6 +29,7 @@ import io.github.anjoismysign.bloblib.updater.PluginUpdater;
 import io.github.anjoismysign.bloblib.utility.PlayerUtil;
 import io.github.anjoismysign.bloblib.utility.TextColor;
 import io.github.anjoismysign.holoworld.Identifiable;
+import io.github.anjoismysign.holoworld.format.AssetFormat;
 import io.github.anjoismysign.skeramidcommands.command.Command;
 import io.github.anjoismysign.skeramidcommands.command.CommandTarget;
 import io.github.anjoismysign.skeramidcommands.commandtarget.BukkitCommandTarget;
@@ -80,6 +82,49 @@ public enum BlobLibCommand {
         teleport(bloblib);
         warnings(bloblib);
         centralization(bloblib);
+        convert(bloblib);
+    }
+
+    /**
+     * '/bloblib convert json' and '/bloblib convert yaml': converts every data asset file
+     * (BlobLib's, BlobPlugins' and custom assets, except LootTables) and reloads.
+     */
+    public void convert(@NotNull Command bloblib) {
+        Command command = bloblib.child("convert");
+        convert(command.child("json"), AssetFormat.JSON);
+        convert(command.child("yaml"), AssetFormat.YAML);
+    }
+
+    private void convert(@NotNull Command command,
+                         @NotNull AssetFormat format) {
+        command.onExecute(((permissionMessenger, args) -> {
+            CommandSender sender = BukkitAdapter.getInstance().of(permissionMessenger);
+            AssetConverter.Result result = AssetConverter.INSTANCE.convert(format);
+            if (!result.skipped().isEmpty())
+                LOGGER.warning("These asset files were not converted to " + format.name() +
+                        " because their converted file already exists. Remove one of each pair:\n" +
+                        result.skipped().stream().map(s -> "  - " + s).collect(Collectors.joining("\n")));
+            if (!result.failed().isEmpty())
+                LOGGER.severe("These asset files could not be converted to " + format.name() + " and were left as they were:\n" +
+                        result.failed().stream().map(s -> "  - " + s).collect(Collectors.joining("\n")));
+            if (result.converted() > 0)
+                PLUGIN.reload();
+            BlobLibMessageAPI.getInstance()
+                    .getMessage("BlobLib.Assets-Converted", sender)
+                    .modder()
+                    .replace("%amount%", String.valueOf(result.converted()))
+                    .replace("%format%", format.name())
+                    .get()
+                    .toCommandSender(sender);
+            int issues = result.skipped().size() + result.failed().size();
+            if (issues > 0)
+                BlobLibMessageAPI.getInstance()
+                        .getMessage("BlobLib.Assets-Convert-Issues", sender)
+                        .modder()
+                        .replace("%amount%", String.valueOf(issues))
+                        .get()
+                        .toCommandSender(sender);
+        }));
     }
 
     public void reload(@NotNull Command bloblib) {

@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 /**
  * @author anjoismysign
@@ -61,6 +62,7 @@ public class BlobLibFileManager implements IFileManager {
                 if (optional.isPresent()) {
                     @Nullable File file = getFile(assetType.getDefaultFileKey());
                     Objects.requireNonNull(file, "No default file for DataAssetType: " + assetType.name());
+                    file = AssetFiles.existing(file);
                     file.getParentFile().mkdirs();
                     file.createNewFile();
                     ResourceUtil.updateYml(getDirectory(assetType), File.separator + "temp" + path, path, file, plugin);
@@ -89,7 +91,7 @@ public class BlobLibFileManager implements IFileManager {
         File directory = new File(this.path + path);
         try {
             Files.createDirectories(directory.toPath());
-            File file = new File(directory + File.separator + fileName + ".yml");
+            File file = AssetFiles.existing(new File(directory + File.separator + fileName + ".yml"));
             Optional<InputStream> optional = Optional.ofNullable(plugin.getResource(fileName + ".yml"));
             if (optional.isPresent()) {
                 try {

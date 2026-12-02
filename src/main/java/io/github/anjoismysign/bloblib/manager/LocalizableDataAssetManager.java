@@ -27,6 +27,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 public class LocalizableDataAssetManager<T extends DataAsset & Localizable> implements BlobLibDataAssetManager<T> {
     /**
@@ -301,7 +302,7 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
     private void loadYamlConfiguration(File file) {
         String fileName = FilenameUtils.removeExtension(file.getName());
         String filePath = file.getPath();
-        YamlConfiguration yamlConfiguration = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yamlConfiguration = AssetFiles.load(file);
         String locale = yamlConfiguration.getString("Locale", "en_us");
         if (filter.test(yamlConfiguration, locale)) {
             try {
@@ -337,7 +338,7 @@ public class LocalizableDataAssetManager<T extends DataAsset & Localizable> impl
     private void loadYamlConfiguration(File file, BlobPlugin plugin) {
         String fileName = FilenameUtils.removeExtension(file.getName());
         String filePath = file.getPath();
-        YamlConfiguration yamlConfiguration = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yamlConfiguration = AssetFiles.load(file);
         String locale = yamlConfiguration.getString("Locale", "en_us");
         if (filter.test(yamlConfiguration, locale)) {
             try {

@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import io.github.anjoismysign.bloblib.storage.AssetFiles;
 
 public class ResourceUtil {
     public static void moveResource(File file, InputStream inputStream) {
@@ -44,10 +45,10 @@ public class ResourceUtil {
      * @param updateYamlConfiguration the file to read from
      */
     public static void writeNewValues(File existingFile, YamlConfiguration updateYamlConfiguration) {
-        FileConfiguration existingYamlConfig = YamlConfiguration.loadConfiguration(existingFile);
+        YamlConfiguration existingYamlConfig = AssetFiles.load(existingFile);
         if (existingYamlConfig.getKeys(true).isEmpty()) {
             try {
-                updateYamlConfiguration.save(existingFile);
+                AssetFiles.save(updateYamlConfiguration, existingFile);
             } catch (IOException exception) {
                 exception.printStackTrace();
             }
@@ -85,7 +86,7 @@ public class ResourceUtil {
             existingYamlConfig.set(key, updateYamlConfiguration.get(key)); // write
         });
         try {
-            existingYamlConfig.save(existingFile);
+            AssetFiles.save(existingYamlConfig, existingFile);
         } catch (IOException exception) {
             exception.printStackTrace();
         }
