@@ -30,7 +30,7 @@ final class MenuForm {
      * @param player    the Bedrock player
      * @param title     the menu's title
      * @param formTitle the form's title, with legacy color codes (§), or null to use the menu's title
-     * @param content   the text above the buttons, with legacy color codes (§), or null for none
+     * @param content   the lines above the buttons, with legacy color codes (§), or null for none
      * @param body      the menu's body, as text, shown after the content
      * @param entries   the menu's buttons
      * @param run       runs what the player chose
@@ -40,7 +40,7 @@ final class MenuForm {
     static boolean send(@NotNull Player player,
                         @NotNull Component title,
                         @Nullable String formTitle,
-                        @Nullable String content,
+                        @Nullable List<String> content,
                         @NotNull List<Component> body,
                         @NotNull List<DialogMenu.Entry> entries,
                         @NotNull Consumer<Runnable> run,
@@ -50,7 +50,7 @@ final class MenuForm {
                 .title(formTitle == null ? legacy(title, locale) : formTitle);
         List<String> lines = new ArrayList<>();
         if (content != null) {
-            lines.add(content);
+            lines.addAll(content);
         }
         if (!body.isEmpty()) {
             lines.add(legacy(Component.join(JoinConfiguration.newlines(), body), locale));

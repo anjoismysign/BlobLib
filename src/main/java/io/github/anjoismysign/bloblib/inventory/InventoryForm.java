@@ -5,6 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -14,17 +15,22 @@ import java.util.function.Function;
  * Form:
  *   Enabled: true          # false keeps the inventory for Bedrock players
  *   Title: "&amp;8Shop"        # instead of the inventory's 'Title'
- *   Content: "&amp;7Pick one"  # the text above the buttons, none if missing
+ *   Content:                # the lines above the buttons, none if missing
+ *     - "&amp;7Pick one"
  * </pre>
  * Every field is optional. 'Title' and 'Content' use legacy color codes (&amp;), like 'Title' does.
  *
  * @param enabled whether Bedrock players are shown a form instead of the inventory
  * @param title   the form's title, or null to use the inventory's title
- * @param content the text above the form's buttons, or null for none
+ * @param content the lines above the form's buttons, or null for none
  */
 public record InventoryForm(boolean enabled,
                             @Nullable String title,
-                            @Nullable String content) {
+                            @Nullable List<String> content) {
+
+    public InventoryForm {
+        content = content == null ? null : List.copyOf(content);
+    }
 
     public static final String SECTION = "Form";
     public static final String ENABLED = "Enabled";
@@ -49,10 +55,13 @@ public record InventoryForm(boolean enabled,
     public static InventoryForm read(@NotNull ConfigurationSection inventorySection) {
         Objects.requireNonNull(inventorySection, "'inventorySection' cannot be null");
         @Nullable String title = inventorySection.getString(SECTION + "." + TITLE, null);
-        @Nullable String content = inventorySection.getString(SECTION + "." + CONTENT, null);
+        String contentPath = SECTION + "." + CONTENT;
+        @Nullable List<String> content = inventorySection.isList(contentPath)
+                ? inventorySection.getStringList(contentPath)
+                : null;
         return new InventoryForm(inventorySection.getBoolean(SECTION + "." + ENABLED, DEFAULT_ENABLED),
                 title == null ? null : TextColor.PARSE(title),
-                content == null ? null : TextColor.PARSE(content));
+                content == null ? null : content.stream().map(TextColor::PARSE).toList());
     }
 
     @NotNull
@@ -68,6 +77,6 @@ public record InventoryForm(boolean enabled,
     public InventoryForm modify(@NotNull Function<String, String> function) {
         return new InventoryForm(enabled,
                 title == null ? null : function.apply(title),
-                content == null ? null : function.apply(content));
+                content == null ? null : content.stream().map(function).toList());
     }
 }

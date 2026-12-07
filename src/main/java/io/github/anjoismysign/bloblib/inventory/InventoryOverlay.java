@@ -106,7 +106,7 @@ public final class InventoryOverlay {
         Objects.requireNonNull(filePath, "'filePath' cannot be null");
         @Nullable ConfigurationSection form = section.getConfigurationSection(InventoryForm.SECTION);
         boolean hasTitle = section.isString(TITLE)
-                || (form != null && (form.isString(InventoryForm.TITLE) || form.isString(InventoryForm.CONTENT)));
+                || (form != null && (form.isString(InventoryForm.TITLE) || form.isList(InventoryForm.CONTENT)));
         @Nullable ConfigurationSection buttons = section.getConfigurationSection(BUTTONS);
         boolean hasText = false;
         if (buttons != null) {
@@ -233,10 +233,11 @@ public final class InventoryOverlay {
         if (form == null) {
             return;
         }
-        for (String field : FORM_FIELDS) {
-            if (form.isString(field)) {
-                merged.set(InventoryForm.SECTION + "." + field, form.getString(field));
-            }
+        if (form.isString(InventoryForm.TITLE)) {
+            merged.set(InventoryForm.SECTION + "." + InventoryForm.TITLE, form.getString(InventoryForm.TITLE));
+        }
+        if (form.isList(InventoryForm.CONTENT)) {
+            merged.set(InventoryForm.SECTION + "." + InventoryForm.CONTENT, form.getStringList(InventoryForm.CONTENT));
         }
     }
 

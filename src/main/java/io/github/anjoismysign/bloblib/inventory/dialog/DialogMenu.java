@@ -68,10 +68,10 @@ public final class DialogMenu {
     @Nullable
     private String formTitle;
     /**
-     * The text above the form's buttons, before the body, with legacy color codes (§).
+     * The lines above the form's buttons, before the body, with legacy color codes (§).
      */
     @Nullable
-    private String formContent;
+    private List<String> formContent;
 
     /**
      * A button of a menu.
@@ -194,10 +194,10 @@ public final class DialogMenu {
     /**
      * Sets the text above the buttons of the menu on Bedrock forms, before its body if any.
      *
-     * @param formContent the text, with legacy color codes (§), or null for none
+     * @param formContent the lines, with legacy color codes (§), or null for none
      */
     @NotNull
-    public DialogMenu formContent(@Nullable String formContent) {
+    public DialogMenu formContent(@Nullable List<String> formContent) {
         this.formContent = formContent;
         return this;
     }
