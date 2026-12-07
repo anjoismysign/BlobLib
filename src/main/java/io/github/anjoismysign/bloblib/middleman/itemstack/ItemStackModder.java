@@ -252,7 +252,8 @@ public final class ItemStackModder {
     }
 
     /**
-     * Modifies the displayName and lore if available
+     * Modifies the displayName and lore if available,
+     * and the label and tooltip the item shows on Bedrock forms (see {@link ItemForm})
      *
      * @param function the function to modify the strings
      * @return the modified ItemStackModder
@@ -265,6 +266,7 @@ public final class ItemStackModder {
                         .map(function)
                         .toList());
         });
+        itemMeta(itemMeta -> ItemForm.modify(itemMeta, function));
         return this;
     }
 

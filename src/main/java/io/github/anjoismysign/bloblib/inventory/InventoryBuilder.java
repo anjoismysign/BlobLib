@@ -34,7 +34,8 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     protected final Map<String, ItemStack> defaultButtons = new HashMap<>();
     private boolean dialog = InventoryBuilderCarrier.DEFAULT_DIALOG;
     private int dialogColumns = InventoryBuilderCarrier.DEFAULT_DIALOG_COLUMNS;
-    private boolean form = InventoryBuilderCarrier.DEFAULT_FORM;
+    @NotNull
+    private InventoryForm form = InventoryForm.DEFAULT;
 
     /**
      * @return true if this inventory is shown to players as a dialog instead of an inventory
@@ -63,20 +64,37 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
 
     /**
      * @return true if this inventory is shown to Bedrock players (through Geyser) as a form instead of an inventory,
-     * which it is unless 'Form: false'
+     * which it is unless 'Form.Enabled: false'
      */
     public boolean isForm() {
-        return form;
+        return form.enabled();
     }
 
     /**
-     * Sets whether this inventory is shown to Bedrock players (through Geyser) as a form instead of an inventory.
-     * Forms lay their buttons out the same way dialogs do, from {@link #getDialogColumns()} aside.
+     * Sets whether this inventory is shown to Bedrock players (through Geyser) as a form instead of an inventory,
+     * keeping the form's title and content.
      *
      * @param form true to show it as a form
      */
     public void setForm(boolean form) {
-        this.form = form;
+        this.form = this.form.withEnabled(form);
+    }
+
+    /**
+     * @return how this inventory is shown to Bedrock players as a form: whether it is, its title and its content
+     */
+    @NotNull
+    public InventoryForm getForm() {
+        return form;
+    }
+
+    /**
+     * Sets how this inventory is shown to Bedrock players as a form.
+     *
+     * @param form whether it is, its title and its content
+     */
+    public void setForm(@NotNull InventoryForm form) {
+        this.form = Objects.requireNonNull(form, "'form' cannot be null");
     }
 
     /**
@@ -85,7 +103,7 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
      * a Bedrock player, a dialog to anyone else) instead of an inventory
      */
     public boolean isMenuFor(@NotNull Player player) {
-        return BedrockForms.isBedrockPlayer(player) ? form : dialog;
+        return BedrockForms.isBedrockPlayer(player) ? form.enabled() : dialog;
     }
 
     /**

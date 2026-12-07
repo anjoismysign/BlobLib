@@ -80,7 +80,8 @@ public class ItemStackReader {
             stackSupplier = () -> ItemsAdderMiddleman.getInstance().itemStackOfCustomStack(namespacedId);
         }
         final Consumer<ItemStackBuilder> builderConsumer = builder -> ComponentParserRegistry.apply(section, builder);
-        return new OmniStack(stackSupplier, builderConsumer, identifier, isMiniMessage, readLore, readDisplayName, readItemName);
+        ItemForm readForm = ItemForm.read(section);
+        return new OmniStack(stackSupplier, builderConsumer, identifier, isMiniMessage, readLore, readDisplayName, readItemName, readForm);
     }
 
     public static Color parseColor(String color) {

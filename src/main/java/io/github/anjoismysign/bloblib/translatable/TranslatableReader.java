@@ -3,6 +3,7 @@ package io.github.anjoismysign.bloblib.translatable;
 import io.github.anjoismysign.bloblib.content.LocaleOverlay;
 import io.github.anjoismysign.bloblib.domain.DataAssetType;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
+import io.github.anjoismysign.bloblib.middleman.itemstack.ItemForm;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackReader;
 import io.github.anjoismysign.bloblib.middleman.itemstack.OmniStack;
 import io.github.anjoismysign.bloblib.utility.TextColor;
@@ -17,7 +18,7 @@ import java.util.Set;
 public class TranslatableReader {
 
     private static final Set<String> ITEM_OVERLAY_ROOT_FIELDS = Set.of("ItemStack");
-    private static final Set<String> ITEM_OVERLAY_STACK_FIELDS = Set.of("DisplayName", "ItemName", "Lore", "minimessage");
+    private static final Set<String> ITEM_OVERLAY_STACK_FIELDS = Set.of("DisplayName", "ItemName", "Lore", "minimessage", ItemForm.SECTION);
 
     public static TranslatableItem ITEM(@NotNull ConfigurationSection section,
                                         @NotNull String locale,
@@ -61,16 +62,17 @@ public class TranslatableReader {
         @Nullable String displayName = itemStackSection.getString("DisplayName", null);
         @Nullable String itemName = itemStackSection.getString("ItemName", null);
         @Nullable List<String> lore = itemStackSection.isList("Lore") ? itemStackSection.getStringList("Lore") : null;
-        if (displayName == null && itemName == null && lore == null)
-            throw new ConfigurationFieldException("'" + key + "' declares none of 'DisplayName', 'ItemName' or 'Lore', " +
+        @Nullable Boolean miniMessage = itemStackSection.isBoolean("minimessage") ? itemStackSection.getBoolean("minimessage") : null;
+        ItemForm form = ItemForm.read(itemStackSection);
+        if (displayName == null && itemName == null && lore == null && form.isEmpty())
+            throw new ConfigurationFieldException("'" + key + "' declares none of 'DisplayName', 'ItemName', 'Lore' or 'Form', " +
                     "so it would translate nothing. A '" + locale + "' file carries translatable text alone: every other " +
                     "field is inherited from the en_us file and is ignored here. This file is rejected on purpose, " +
                     "because a translation that translates nothing is almost always a mistake. Either add one of those " +
-                    "three fields, or delete the file.");
-        @Nullable Boolean miniMessage = itemStackSection.isBoolean("minimessage") ? itemStackSection.getBoolean("minimessage") : null;
+                    "fields, or delete the file.");
         LocaleOverlay.warnStrayFields(DataAssetType.TRANSLATABLE_ITEM, key, locale, filePath, section, ITEM_OVERLAY_ROOT_FIELDS);
         LocaleOverlay.warnStrayFields(DataAssetType.TRANSLATABLE_ITEM, key, locale, filePath, itemStackSection, ITEM_OVERLAY_STACK_FIELDS, "ItemStack");
-        return TranslatableItem.forLocale(key, locale, displayName, itemName, lore, miniMessage);
+        return TranslatableItem.forLocale(key, locale, displayName, itemName, lore, miniMessage, form);
     }
 
     public static TranslatableSnippet SNIPPET(@NotNull ConfigurationSection section,

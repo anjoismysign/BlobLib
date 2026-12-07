@@ -2,7 +2,9 @@ package io.github.anjoismysign.bloblib.inventory.dialog;
 
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.inventory.InventoryButton;
+import io.github.anjoismysign.bloblib.inventory.InventoryForm;
 import io.github.anjoismysign.bloblib.inventory.SharableInventory;
+import io.github.anjoismysign.bloblib.middleman.itemstack.ItemForm;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
@@ -34,6 +36,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <p>
  * Bedrock players (see {@link BedrockForms}) are shown it as a Geyser simple form instead:
  * the body becomes the form's content and each button a form button (its tooltip's first line under its label).
+ * A menu made from an inventory ({@link #ofInventory}) takes the form's title and content from its
+ * 'Form' section (see {@link InventoryForm}), and a button made from an item ({@link Entry#ofItem})
+ * its label, tooltip and image from the item's 'Form' (see {@link ItemForm}).
  * <p>
  * A menu has no exit button of its own: whoever builds it adds one as an {@link Entry} if it needs one.
  * <p>
@@ -57,6 +62,16 @@ public final class DialogMenu {
     private final List<Component> formBody;
     @Nullable
     private Runnable onDismiss;
+    /**
+     * The title of the form, in place of {@link #title}, with legacy color codes (§).
+     */
+    @Nullable
+    private String formTitle;
+    /**
+     * The text above the form's buttons, before the body, with legacy color codes (§).
+     */
+    @Nullable
+    private String formContent;
 
     /**
      * A button of a menu.
@@ -64,17 +79,30 @@ public final class DialogMenu {
      * @param label   the text on the button
      * @param tooltip the text shown when hovering the button, if any
      * @param onClick what happens when the button is clicked
+     * @param form    how the button reads on a Bedrock form, in place of its label and tooltip
      */
     public record Entry(@NotNull Component label,
                         @Nullable Component tooltip,
-                        @NotNull Runnable onClick) {
+                        @NotNull Runnable onClick,
+                        @NotNull ItemForm form) {
         public Entry {
             Objects.requireNonNull(label, "'label' cannot be null");
             Objects.requireNonNull(onClick, "'onClick' cannot be null");
+            Objects.requireNonNull(form, "'form' cannot be null");
         }
 
         /**
-         * A button that reads like the item: its name is the label, its lore the tooltip.
+         * A button that reads the same on a Bedrock form.
+         */
+        public Entry(@NotNull Component label,
+                     @Nullable Component tooltip,
+                     @NotNull Runnable onClick) {
+            this(label, tooltip, onClick, ItemForm.NONE);
+        }
+
+        /**
+         * A button that reads like the item: its name is the label, its lore the tooltip,
+         * and its 'Form' how it reads on a Bedrock form.
          *
          * @param itemStack the item
          * @param onClick   what happens when the button is clicked
@@ -83,7 +111,7 @@ public final class DialogMenu {
         @NotNull
         public static Entry ofItem(@NotNull ItemStack itemStack,
                                    @NotNull Runnable onClick) {
-            return new Entry(DialogMenu.label(itemStack), DialogMenu.tooltip(itemStack), onClick);
+            return new Entry(DialogMenu.label(itemStack), DialogMenu.tooltip(itemStack), onClick, ItemForm.of(itemStack));
         }
     }
 
@@ -100,6 +128,22 @@ public final class DialogMenu {
     @NotNull
     public static DialogMenu ofLegacyTitle(@NotNull String legacyTitle, int columns) {
         return new DialogMenu(LegacyComponentSerializer.legacySection().deserialize(legacyTitle), columns);
+    }
+
+    /**
+     * A menu that stands for an inventory: its title and columns, and the title and content
+     * its 'Form' section sets for Bedrock players.
+     *
+     * @param inventory the inventory
+     * @return a new menu
+     */
+    @NotNull
+    public static DialogMenu ofInventory(@NotNull SharableInventory<?> inventory) {
+        Objects.requireNonNull(inventory, "'inventory' cannot be null");
+        InventoryForm form = inventory.getForm();
+        return ofLegacyTitle(inventory.getTitle(), inventory.getDialogColumns())
+                .formTitle(form.title())
+                .formContent(form.content());
     }
 
     private DialogMenu(@NotNull Component title, int columns) {
@@ -137,6 +181,28 @@ public final class DialogMenu {
     }
 
     /**
+     * Sets the title of the menu on Bedrock forms.
+     *
+     * @param formTitle the title, with legacy color codes (§), or null to use the menu's title
+     */
+    @NotNull
+    public DialogMenu formTitle(@Nullable String formTitle) {
+        this.formTitle = formTitle;
+        return this;
+    }
+
+    /**
+     * Sets the text above the buttons of the menu on Bedrock forms, before its body if any.
+     *
+     * @param formContent the text, with legacy color codes (§), or null for none
+     */
+    @NotNull
+    public DialogMenu formContent(@Nullable String formContent) {
+        this.formContent = formContent;
+        return this;
+    }
+
+    /**
      * Sets what happens when the player closes the menu without clicking any of its buttons.
      * Only Bedrock forms report it: a Java client closes a dialog with Escape without telling the server.
      * This adds no button.
@@ -167,7 +233,7 @@ public final class DialogMenu {
         } : onDismiss;
         if (BedrockForms.isBedrockPlayer(player)) {
             leaveScreen(player);
-            if (MenuForm.send(player, title, formBody, List.copyOf(entries),
+            if (MenuForm.send(player, title, formTitle, formContent, formBody, List.copyOf(entries),
                     runnable -> once(acted, runnable), dismiss)) {
                 return;
             }

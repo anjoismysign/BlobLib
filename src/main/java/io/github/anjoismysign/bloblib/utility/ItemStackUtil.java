@@ -1,5 +1,6 @@
 package io.github.anjoismysign.bloblib.utility;
 
+import io.github.anjoismysign.bloblib.middleman.itemstack.ItemForm;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
@@ -59,6 +60,7 @@ public class ItemStackUtil {
             }
             itemMeta.setLore(lore);
         }
+        ItemForm.modify(itemMeta, string -> string.replace(target, replacement));
         itemStack.setItemMeta(itemMeta);
     }
 

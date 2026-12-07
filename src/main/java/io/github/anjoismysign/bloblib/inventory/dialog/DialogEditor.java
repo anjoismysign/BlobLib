@@ -111,7 +111,7 @@ public final class DialogEditor<T> {
     private void show() {
         if (!player.isConnected())
             return;
-        DialogMenu menu = DialogMenu.ofLegacyTitle(inventory.getTitle(), inventory.getDialogColumns());
+        DialogMenu menu = DialogMenu.ofInventory(inventory);
         List<Component> labels = viewCollection.get().stream()
                 .map(element -> {
                     @Nullable ItemStack itemStack = removeDisplay.apply(element);

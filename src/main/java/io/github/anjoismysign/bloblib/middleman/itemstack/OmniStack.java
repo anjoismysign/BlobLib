@@ -24,8 +24,30 @@ public record OmniStack(
         boolean isMiniMessage,
         @Nullable List<String> readLore,
         @Nullable String readDisplayName,
-        @Nullable String readItemName
+        @Nullable String readItemName,
+        @NotNull ItemForm readForm
         ) {
+
+    /**
+     * {@code readForm} is the 'Form' of the 'ItemStack' section as written (see {@link ItemForm}),
+     * parsed along with the name and lore when the item is built.
+     */
+    public OmniStack {
+        Objects.requireNonNull(readForm, "'readForm' cannot be null");
+    }
+
+    /**
+     * An OmniStack whose item sets nothing for Bedrock forms (see {@link ItemForm}).
+     */
+    public OmniStack(@NotNull Supplier<ItemStack> stackSupplier,
+                     @NotNull Consumer<ItemStackBuilder> builderConsumer,
+                     @Nullable String linkedItem,
+                     boolean isMiniMessage,
+                     @Nullable List<String> readLore,
+                     @Nullable String readDisplayName,
+                     @Nullable String readItemName) {
+        this(stackSupplier, builderConsumer, linkedItem, isMiniMessage, readLore, readDisplayName, readItemName, ItemForm.NONE);
+    }
 
     @NotNull
     public ItemStack getCopy(){
@@ -87,6 +109,9 @@ public record OmniStack(
             if (readItemName != null) {
                 meta.setItemName(TextColor.PARSE(readItemName));
             }
+        }
+        if (!readForm.isEmpty()) {
+            readForm.parse(isMiniMessage).applyTo(meta);
         }
         stack.setItemMeta(meta);
     }

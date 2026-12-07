@@ -1,14 +1,17 @@
 package io.github.anjoismysign.bloblib.inventory.dialog;
 
+import io.github.anjoismysign.bloblib.middleman.itemstack.ItemForm;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.SimpleForm;
+import org.geysermc.cumulus.util.FormImage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -26,7 +29,9 @@ final class MenuForm {
     /**
      * @param player    the Bedrock player
      * @param title     the menu's title
-     * @param body      the menu's body, as text
+     * @param formTitle the form's title, with legacy color codes (§), or null to use the menu's title
+     * @param content   the text above the buttons, with legacy color codes (§), or null for none
+     * @param body      the menu's body, as text, shown after the content
      * @param entries   the menu's buttons
      * @param run       runs what the player chose
      * @param dismiss   what happens when the player closes the form without clicking a button
@@ -34,18 +39,34 @@ final class MenuForm {
      */
     static boolean send(@NotNull Player player,
                         @NotNull Component title,
+                        @Nullable String formTitle,
+                        @Nullable String content,
                         @NotNull List<Component> body,
                         @NotNull List<DialogMenu.Entry> entries,
                         @NotNull Consumer<Runnable> run,
                         @NotNull Runnable dismiss) {
         Locale locale = player.locale();
         SimpleForm.Builder builder = SimpleForm.builder()
-                .title(legacy(title, locale));
+                .title(formTitle == null ? legacy(title, locale) : formTitle);
+        List<String> lines = new ArrayList<>();
+        if (content != null) {
+            lines.add(content);
+        }
         if (!body.isEmpty()) {
-            builder.content(legacy(Component.join(JoinConfiguration.newlines(), body), locale));
+            lines.add(legacy(Component.join(JoinConfiguration.newlines(), body), locale));
+        }
+        if (!lines.isEmpty()) {
+            builder.content(String.join("\n", lines));
         }
         for (DialogMenu.Entry entry : entries) {
-            builder.button(button(entry, locale));
+            String text = button(entry, locale);
+            @Nullable String image = entry.form().image();
+            if (image == null) {
+                builder.button(text);
+            } else {
+                builder.button(text, image.startsWith("http://") || image.startsWith("https://")
+                        ? FormImage.Type.URL : FormImage.Type.PATH, image);
+            }
         }
         builder.validResultHandler(response -> {
             int id = response.clickedButtonId();
@@ -56,17 +77,22 @@ final class MenuForm {
     }
 
     /**
-     * A form button can't show a tooltip: its first line goes under the label instead.
+     * A form button can't show a tooltip: a line goes under the label instead.
+     * The item's 'Form.Label' and 'Form.Tooltip' (see {@link ItemForm}) come first, else its name
+     * and the first line of its tooltip.
      */
     @NotNull
     private static String button(@NotNull DialogMenu.Entry entry, @NotNull Locale locale) {
-        String label = legacy(entry.label(), locale);
-        @Nullable Component tooltip = entry.tooltip();
-        if (tooltip == null) {
-            return label;
+        ItemForm form = entry.form();
+        String label = form.label() != null ? form.label() : legacy(entry.label(), locale);
+        String secondLine;
+        if (form.tooltip() != null) {
+            secondLine = form.tooltip();
+        } else {
+            @Nullable Component tooltip = entry.tooltip();
+            secondLine = tooltip == null ? "" : legacy(tooltip, locale).lines().findFirst().orElse("");
         }
-        String firstLine = legacy(tooltip, locale).lines().findFirst().orElse("");
-        return (firstLine.isBlank() ? label : label + "\n§r" + firstLine).replaceAll("§.", "");
+        return (secondLine.isBlank() ? label : label + "\n§r" + secondLine).replaceAll("§.", "");
     }
 
     /**

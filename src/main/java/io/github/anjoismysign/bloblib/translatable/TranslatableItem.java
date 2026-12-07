@@ -4,6 +4,7 @@ import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.api.BlobLibTranslatableAPI;
 import io.github.anjoismysign.bloblib.domain.TranslatableRarity;
 import io.github.anjoismysign.bloblib.event.TranslatableItemCloneEvent;
+import io.github.anjoismysign.bloblib.middleman.itemstack.ItemForm;
 import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -124,7 +125,32 @@ public interface TranslatableItem extends Translatable<ItemStack> {
                                       @Nullable String itemName,
                                       @Nullable List<String> lore,
                                       @Nullable Boolean miniMessage) {
+        return forLocale(reference, locale, displayName, itemName, lore, miniMessage, ItemForm.NONE);
+    }
+
+    /**
+     * Creates a locale overlay of a TranslatableItem, with the text it shows on Bedrock forms.
+     *
+     * @param reference   The identifier of the asset.
+     * @param locale      The locale this overlay belongs to.
+     * @param displayName The display name, or null to leave it unset.
+     * @param itemName    The item name, or null to leave it unset.
+     * @param lore        The lore, or null to leave it unset.
+     * @param miniMessage Whether the overlay parses as MiniMessage, or null to inherit.
+     * @param form        The Bedrock form text, {@link ItemForm#NONE} to leave it unset.
+     * @return The overlaying TranslatableItem.
+     * @see #forLocale(String, String, String, String, List, Boolean)
+     */
+    @NotNull
+    static TranslatableItem forLocale(@NotNull String reference,
+                                      @NotNull String locale,
+                                      @Nullable String displayName,
+                                      @Nullable String itemName,
+                                      @Nullable List<String> lore,
+                                      @Nullable Boolean miniMessage,
+                                      @NotNull ItemForm form) {
         Objects.requireNonNull(reference, "'reference' cannot be null");
+        Objects.requireNonNull(form, "'form' cannot be null");
         Objects.requireNonNull(locale, "'locale' cannot be null");
         return new TranslatableItem() {
             @NotNull
@@ -132,7 +158,7 @@ public interface TranslatableItem extends Translatable<ItemStack> {
                 TranslatableItem asset = BlobLib.getInstance().getTranslatableItemManager().getAsset(reference);
                 if (!(asset instanceof BlobTranslatableItem base))
                     throw new NullPointerException("No default locale (en_us) provided for '" + reference + "' TranslatableItem");
-                return base.overlay(locale, displayName, itemName, lore, miniMessage);
+                return base.overlay(locale, displayName, itemName, lore, miniMessage, form);
             }
 
             @Override
@@ -201,6 +227,7 @@ public interface TranslatableItem extends Translatable<ItemStack> {
         } else {
             from.setLore(null);
         }
+        ItemForm.of(to).applyTo(from);
         var component = from.getCustomModelDataComponent();
         component.setStrings(customModelDataStrings(component.getStrings(), null, locale));
         from.setCustomModelDataComponent(component);
@@ -276,7 +303,7 @@ public interface TranslatableItem extends Translatable<ItemStack> {
     /**
      * Applies the TranslatableItem to an existing ItemStack without overwriting its data.
      * This doesn't translate an already valid TranslatableItem instance!
-     * It only applies the display name and lore.
+     * It only applies the display name, lore and Bedrock form text (see {@link ItemForm}).
      * It also sets the locale and reference in the ItemStack's NBT, making it a valid TranslatableItem instance.
      * This method is useful in cases of which another plugin manages ItemStacks.
      *
@@ -298,6 +325,9 @@ public interface TranslatableItem extends Translatable<ItemStack> {
             handMeta.setDisplayName(name);
         if (lore != null)
             handMeta.setLore(lore);
+        ItemForm form = ItemForm.of(translatedMeta);
+        if (!form.isEmpty())
+            form.applyTo(handMeta);
         var component = handMeta.getCustomModelDataComponent();
         component.setStrings(customModelDataStrings(component.getStrings(), key, locale));
         handMeta.setCustomModelDataComponent(component);

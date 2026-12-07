@@ -33,7 +33,7 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 /**
- * Shows tracked inventories whose 'Dialog' is true as dialogs, and keeps them
+ * Shows tracked inventories whose 'Dialog.Enabled' is true as dialogs, and keeps them
  * behaving like their inventories:
  * <ul>
  *     <li>A click checks the button's requirements and runs its handlers through
@@ -148,7 +148,7 @@ public final class InventoryDialogs implements Listener {
         }
         SharableInventory<?> inventory = session.tracker.getInventory();
         InventoryDataRegistry<?> registry = session.tracker.getRegistry();
-        DialogMenu menu = DialogMenu.ofLegacyTitle(inventory.getTitle(), inventory.getDialogColumns());
+        DialogMenu menu = DialogMenu.ofInventory(inventory);
         inventory.getKeys().stream()
                 .filter(key -> firstSlot(inventory.getButton(key)) >= 0)
                 .sorted(Comparator.comparingInt(key -> firstSlot(inventory.getButton(key))))
@@ -170,7 +170,7 @@ public final class InventoryDialogs implements Listener {
             if (warnedEmpty.add(inventory.getKey())) {
                 plugin.getLogger().warning("'" + inventory.getKey() + "' has no button a dialog or form can show "
                         + "(one that cancels the interaction and has actions, a click event or a meta), "
-                        + "so it is opened as an inventory. Set 'Form: false' to always open it as one for Bedrock players.");
+                        + "so it is opened as an inventory. Set 'Form.Enabled: false' to always open it as one for Bedrock players.");
             }
             sessions.remove(player.getUniqueId());
             player.openInventory(inventory.getInventory());

@@ -105,7 +105,7 @@ public final class DialogSelector<T> {
         int start = (current - 1) * ELEMENTS_PER_PAGE;
         int end = Math.min(list.size(), start + ELEMENTS_PER_PAGE);
 
-        DialogMenu menu = DialogMenu.ofLegacyTitle(inventory.getTitle(), inventory.getDialogColumns());
+        DialogMenu menu = DialogMenu.ofInventory(inventory);
         for (T element : list.subList(start, end)) {
             menu.add(entry(element));
         }

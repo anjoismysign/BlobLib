@@ -45,7 +45,7 @@ public class InventoryTrackerManager implements Listener {
     }
 
     /**
-     * @return what shows tracked inventories whose 'Dialog' is true as dialogs
+     * @return what shows tracked inventories whose 'Dialog.Enabled' is true as dialogs
      */
     @NotNull
     public InventoryDialogs getDialogs() {
@@ -56,7 +56,7 @@ public class InventoryTrackerManager implements Listener {
      * Shows a tracked inventory to the player as a dialog, unless it already is.
      *
      * @param player    the player
-     * @param inventory the inventory, whose 'Dialog' is true
+     * @param inventory the inventory, whose 'Dialog.Enabled' is true
      * @return false if the inventory isn't tracked, so it can't be shown as a dialog
      */
     public boolean openDialog(@NotNull Player player, @NotNull SharableInventory<?> inventory) {

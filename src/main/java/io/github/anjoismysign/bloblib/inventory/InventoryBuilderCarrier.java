@@ -19,10 +19,13 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                                                  @NotNull String path,
                                                                  boolean dialog,
                                                                  int dialogColumns,
-                                                                 boolean form) implements DataAsset, Localizable {
+                                                                 @NotNull InventoryForm form) implements DataAsset, Localizable {
     public static final boolean DEFAULT_DIALOG = false;
     public static final int DEFAULT_DIALOG_COLUMNS = 2;
-    public static final boolean DEFAULT_FORM = true;
+    /**
+     * Whether Bedrock players are shown a form when 'Form.Enabled' is not set.
+     */
+    public static final boolean DEFAULT_FORM = InventoryForm.DEFAULT_ENABLED;
 
     /**
      * Builds a carrier that is shown to Java players as an inventory, as every carrier was before dialogs,
@@ -35,13 +38,14 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                    @NotNull String reference,
                                    @NotNull String locale,
                                    @NotNull String path) {
-        this(title, size, buttonManager, type, reference, locale, path, DEFAULT_DIALOG, DEFAULT_DIALOG_COLUMNS, DEFAULT_FORM);
+        this(title, size, buttonManager, type, reference, locale, path, DEFAULT_DIALOG, DEFAULT_DIALOG_COLUMNS, InventoryForm.DEFAULT);
     }
 
     public InventoryBuilderCarrier {
         if (dialogColumns < 1) {
             dialogColumns = DEFAULT_DIALOG_COLUMNS;
         }
+        Objects.requireNonNull(form, "'form' cannot be null");
     }
 
     @Override
@@ -85,7 +89,7 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                 .fromConfigurationSection(buttonsSection, locale, reference);
         return new InventoryBuilderCarrier<>(title, size, buttonManager,
                 null, reference, locale, path,
-                isDialog(configurationSection), dialogColumns(configurationSection), isForm(configurationSection));
+                isDialog(configurationSection), dialogColumns(configurationSection), InventoryForm.read(configurationSection));
     }
 
     public static InventoryBuilderCarrier<MetaInventoryButton> META_FROM_CONFIGURATION_SECTION(
@@ -120,7 +124,7 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                 .fromConfigurationSection(buttonsSection, locale, reference);
         return new InventoryBuilderCarrier<>(title, size, buttonManager,
                 type, reference, locale, path,
-                isDialog(configurationSection), dialogColumns(configurationSection), isForm(configurationSection));
+                isDialog(configurationSection), dialogColumns(configurationSection), InventoryForm.read(configurationSection));
     }
 
     public InventoryBuilderCarrier<T> setLocale(@NotNull String locale) {
@@ -129,22 +133,32 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
     }
 
     /**
-     * Whether the section asks to be shown as a dialog, through 'Dialog: true'.
-     * Anything else, a missing key included, keeps the inventory.
+     * Whether the section asks to be shown to Java players as a dialog, through its 'Dialog' section:
+     * <pre>
+     * Dialog:
+     *   Enabled: true
+     *   Columns: 4
+     * </pre>
+     * Anything else, a missing section included, keeps the inventory.
+     * The former 'Dialog: true' is still read.
      */
     private static boolean isDialog(@NotNull ConfigurationSection configurationSection) {
-        return configurationSection.getBoolean("Dialog", false);
+        @Nullable ConfigurationSection dialog = configurationSection.getConfigurationSection("Dialog");
+        if (dialog != null) {
+            return dialog.getBoolean("Enabled", DEFAULT_DIALOG);
+        }
+        return configurationSection.getBoolean("Dialog", DEFAULT_DIALOG);
     }
 
     /**
-     * Whether the section is shown to Bedrock players as a Geyser form.
-     * Only 'Form: false' keeps the inventory: a missing key shows the form.
+     * The columns a dialog lays its buttons out in, through 'Dialog.Columns'.
+     * The former 'Dialog-Columns' is still read.
      */
-    private static boolean isForm(@NotNull ConfigurationSection configurationSection) {
-        return configurationSection.getBoolean("Form", DEFAULT_FORM);
-    }
-
     private static int dialogColumns(@NotNull ConfigurationSection configurationSection) {
+        @Nullable ConfigurationSection dialog = configurationSection.getConfigurationSection("Dialog");
+        if (dialog != null) {
+            return dialog.getInt("Columns", DEFAULT_DIALOG_COLUMNS);
+        }
         return configurationSection.getInt("Dialog-Columns", DEFAULT_DIALOG_COLUMNS);
     }
 

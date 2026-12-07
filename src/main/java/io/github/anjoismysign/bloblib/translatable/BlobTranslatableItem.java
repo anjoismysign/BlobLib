@@ -6,6 +6,7 @@ import io.github.anjoismysign.bloblib.SoulAPI;
 import io.github.anjoismysign.bloblib.UniqueAPI;
 import io.github.anjoismysign.bloblib.domain.TranslatableRarity;
 import io.github.anjoismysign.bloblib.manager.BlobLibConfigManager;
+import io.github.anjoismysign.bloblib.middleman.itemstack.ItemForm;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackModder;
 import io.github.anjoismysign.bloblib.middleman.itemstack.OmniStack;
 import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
@@ -150,6 +151,31 @@ public class BlobTranslatableItem implements TranslatableItem {
                                         @Nullable String itemName,
                                         @Nullable List<String> lore,
                                         @Nullable Boolean miniMessage) {
+        return overlay(locale, displayName, itemName, lore, miniMessage, ItemForm.NONE);
+    }
+
+    /**
+     * Derives a locale overlay of this item.
+     * <p>
+     * Its Bedrock form text (see {@link ItemForm}) follows the same rule as the rest of its text:
+     * it is not inherited, so an overlay without it reads as its own translated name and lore.
+     *
+     * @param locale      The locale of the overlay
+     * @param displayName The display name, or null to leave it unset
+     * @param itemName    The item name, or null to leave it unset
+     * @param lore        The lore, or null to leave it unset
+     * @param miniMessage Whether the overlay parses as MiniMessage, or null to inherit
+     * @param form        The Bedrock form text, {@link ItemForm#NONE} to leave it unset
+     * @return The overlaying TranslatableItem
+     */
+    @NotNull
+    public BlobTranslatableItem overlay(@NotNull String locale,
+                                        @Nullable String displayName,
+                                        @Nullable String itemName,
+                                        @Nullable List<String> lore,
+                                        @Nullable Boolean miniMessage,
+                                        @NotNull ItemForm form) {
+        Objects.requireNonNull(form, "'form' cannot be null");
         Objects.requireNonNull(locale, "'locale' cannot be null");
         OmniStack base = Objects.requireNonNull(omniStack,
                 "'" + key + "' TranslatableItem cannot be overlaid because it was not read from a configuration");
@@ -159,7 +185,8 @@ public class BlobTranslatableItem implements TranslatableItem {
                 miniMessage == null ? base.isMiniMessage() : miniMessage,
                 lore,
                 displayName,
-                itemName);
+                itemName,
+                form);
         return of(key, locale, derived, rarity, isSoul, isUnique, fluidPressure, projectileDamage, hideFromView);
     }
 
@@ -196,6 +223,7 @@ public class BlobTranslatableItem implements TranslatableItem {
                     .map(function)
                     .toList());
         }
+        clone.editMeta(itemMeta -> ItemForm.modify(itemMeta, function));
         return new BlobTranslatableItem(key, locale, () -> clone, rarity, hideFromView);
     }
 

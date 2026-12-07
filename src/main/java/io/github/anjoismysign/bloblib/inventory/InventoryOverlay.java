@@ -5,6 +5,7 @@ import io.github.anjoismysign.bloblib.content.ContentWarningRegistry;
 import io.github.anjoismysign.bloblib.content.LocaleOverlay;
 import io.github.anjoismysign.bloblib.domain.DataAssetType;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
+import io.github.anjoismysign.bloblib.middleman.itemstack.ItemForm;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
@@ -25,6 +26,10 @@ import java.util.Set;
  * Naming a button in an overlay replaces that button's whole text triple: the base's
  * 'DisplayName', 'ItemName' and 'Lore' are dropped, and only what the overlay declares
  * comes back. This is the same rule a TranslatableItem overlay follows.
+ * <p>
+ * The same goes for the Bedrock form text: a button's 'ItemStack.Form', and the inventory's
+ * 'Form.Title' and 'Form.Content', are not inherited, so an overlay without them reads as its own
+ * translated text. 'Form.Enabled' is not text, and is inherited.
  */
 public final class InventoryOverlay {
 
@@ -35,7 +40,12 @@ public final class InventoryOverlay {
     /**
      * The fields an overlay is read for at the root of an inventory.
      */
-    private static final Set<String> ROOT_FIELDS = Set.of(TITLE, BUTTONS);
+    private static final Set<String> ROOT_FIELDS = Set.of(TITLE, BUTTONS, InventoryForm.SECTION);
+
+    /**
+     * The fields an overlay is read for inside the inventory's 'Form'.
+     */
+    private static final Set<String> FORM_FIELDS = Set.of(InventoryForm.TITLE, InventoryForm.CONTENT);
 
     /**
      * The fields an overlay is read for inside a button.
@@ -45,12 +55,12 @@ public final class InventoryOverlay {
     /**
      * The fields an overlay is read for inside a button's ItemStack.
      */
-    private static final Set<String> TEXT_FIELDS = Set.of("DisplayName", "ItemName", "Lore", "minimessage");
+    private static final Set<String> TEXT_FIELDS = Set.of("DisplayName", "ItemName", "Lore", "minimessage", ItemForm.SECTION);
 
     /**
      * The fields a named button loses before the overlay's own text is applied.
      */
-    private static final Set<String> WIPED_FIELDS = Set.of("DisplayName", "ItemName", "Lore");
+    private static final Set<String> WIPED_FIELDS = Set.of("DisplayName", "ItemName", "Lore", ItemForm.SECTION);
 
     private InventoryOverlay() {
     }
@@ -94,7 +104,9 @@ public final class InventoryOverlay {
         Objects.requireNonNull(locale, "'locale' cannot be null");
         Objects.requireNonNull(reference, "'reference' cannot be null");
         Objects.requireNonNull(filePath, "'filePath' cannot be null");
-        boolean hasTitle = section.isString(TITLE);
+        @Nullable ConfigurationSection form = section.getConfigurationSection(InventoryForm.SECTION);
+        boolean hasTitle = section.isString(TITLE)
+                || (form != null && (form.isString(InventoryForm.TITLE) || form.isString(InventoryForm.CONTENT)));
         @Nullable ConfigurationSection buttons = section.getConfigurationSection(BUTTONS);
         boolean hasText = false;
         if (buttons != null) {
@@ -114,12 +126,15 @@ public final class InventoryOverlay {
             }
         }
         if (!hasTitle && !hasText)
-            throw new ConfigurationFieldException("'" + reference + "' declares neither a 'Title' nor any button " +
-                    "'DisplayName', 'ItemName' or 'Lore', so it would translate nothing. A '" + locale + "' file " +
+            throw new ConfigurationFieldException("'" + reference + "' declares neither a 'Title', a 'Form.Title', " +
+                    "a 'Form.Content' nor any button 'DisplayName', 'ItemName', 'Lore' or 'Form', so it would translate nothing. A '" + locale + "' file " +
                     "carries translatable text alone: every other field is inherited from the en_us file and is " +
                     "ignored here. This file is rejected on purpose, because a translation that translates nothing " +
                     "is almost always a mistake. Either add text to translate, or delete the file.");
         LocaleOverlay.warnStrayFields(type, reference, locale, filePath, section, ROOT_FIELDS);
+        if (form != null) {
+            LocaleOverlay.warnStrayFields(type, reference, locale, filePath, form, FORM_FIELDS, InventoryForm.SECTION);
+        }
         if (buttons != null) {
             for (String key : buttons.getKeys(false)) {
                 @Nullable ConfigurationSection button = buttons.getConfigurationSection(key);
@@ -156,6 +171,7 @@ public final class InventoryOverlay {
         if (section.isString(TITLE))
             merged.set(TITLE, section.getString(TITLE));
         merged.set(LocaleOverlay.LOCALE_FIELD, overlay.locale());
+        mergeForm(merged, section);
         @Nullable ConfigurationSection buttons = section.getConfigurationSection(BUTTONS);
         if (buttons == null)
             return merged;
@@ -190,11 +206,38 @@ public final class InventoryOverlay {
             for (String field : WIPED_FIELDS)
                 targetStack.set(field, null);
             for (String field : TEXT_FIELDS) {
-                if (itemStack.contains(field))
+                if (!itemStack.contains(field))
+                    continue;
+                // A section (such as 'Form') is copied, so the merged section doesn't hold one of the overlay's.
+                if (itemStack.get(field) instanceof ConfigurationSection child)
+                    copyInto(child, targetStack.createSection(field));
+                else
                     targetStack.set(field, itemStack.get(field));
             }
         }
         return merged;
+    }
+
+    /**
+     * The inventory's form text is not inherited: the base's 'Form.Title' and 'Form.Content'
+     * are dropped, and only what the overlay declares comes back. 'Form.Enabled' is kept.
+     */
+    private static void mergeForm(@NotNull ConfigurationSection merged,
+                                  @NotNull ConfigurationSection overlay) {
+        @Nullable ConfigurationSection mergedForm = merged.getConfigurationSection(InventoryForm.SECTION);
+        if (mergedForm != null) {
+            mergedForm.set(InventoryForm.TITLE, null);
+            mergedForm.set(InventoryForm.CONTENT, null);
+        }
+        @Nullable ConfigurationSection form = overlay.getConfigurationSection(InventoryForm.SECTION);
+        if (form == null) {
+            return;
+        }
+        for (String field : FORM_FIELDS) {
+            if (form.isString(field)) {
+                merged.set(InventoryForm.SECTION + "." + field, form.getString(field));
+            }
+        }
     }
 
     /**
