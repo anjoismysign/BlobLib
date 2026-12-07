@@ -130,3 +130,5 @@ run/
 /.mcp.json
 /bloblib-memory/
 /tools/__pycache__/
+/.settings/
+/.vscode/
