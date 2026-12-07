@@ -19,6 +19,7 @@ public class MetaBlobInventory extends SharableInventory<MetaInventoryButton> {
                 carrier.locale(),
                 carrier.path());
         inventory.setDialog(carrier.dialog(), carrier.dialogColumns());
+        inventory.setForm(carrier.form());
         return inventory;
     }
 

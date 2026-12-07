@@ -54,6 +54,11 @@ repositories {
         url = uri("https://repo.skriptlang.org/releases")
     }
 
+    maven {
+        url = uri("https://repo.opencollab.dev/main/")
+        name = "opencollab"
+    }
+
 }
 
 dependencies {
@@ -94,6 +99,11 @@ dependencies {
     compileOnly("com.cjcrafter:weaponmechanics:4.2.5")
     compileOnly("com.cjcrafter:mechanicscore:4.2.5")
     compileOnly("com.github.SkriptLang:Skript:2.12.2")
+    // Only for their forms: everything else they bring (an older Gson among it) comes from Paper
+    compileOnly("org.geysermc.geyser:api:2.12.1-SNAPSHOT") { isTransitive = false }
+    compileOnly("org.geysermc.api:base-api:1.0.3") { isTransitive = false }
+    compileOnly("org.geysermc.cumulus:cumulus:1.1.2") { isTransitive = false }
+    compileOnly("org.geysermc.floodgate:api:2.2.5-SNAPSHOT") { isTransitive = false }
 }
 
 group = "io.github.anjoismysign"

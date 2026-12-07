@@ -3,6 +3,7 @@ package io.github.anjoismysign.bloblib.inventory;
 import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackModder;
 import org.bukkit.Bukkit;
+import io.github.anjoismysign.bloblib.inventory.dialog.BedrockForms;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -33,6 +34,7 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     protected final Map<String, ItemStack> defaultButtons = new HashMap<>();
     private boolean dialog;
     private int dialogColumns = InventoryBuilderCarrier.DEFAULT_DIALOG_COLUMNS;
+    private boolean form;
 
     /**
      * @return true if this inventory is shown to players as a dialog instead of an inventory
@@ -60,6 +62,32 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     }
 
     /**
+     * @return true if this inventory is shown to Bedrock players (through Geyser) as a form instead of an inventory
+     */
+    public boolean isForm() {
+        return form;
+    }
+
+    /**
+     * Sets whether this inventory is shown to Bedrock players (through Geyser) as a form instead of an inventory.
+     * Forms lay their buttons out the same way dialogs do, from {@link #getDialogColumns()} aside.
+     *
+     * @param form true to show it as a form
+     */
+    public void setForm(boolean form) {
+        this.form = form;
+    }
+
+    /**
+     * @param player the player
+     * @return true if this inventory is shown to the player as a menu (a Geyser form to
+     * a Bedrock player, a dialog to anyone else) instead of an inventory
+     */
+    public boolean isMenuFor(@NotNull Player player) {
+        return BedrockForms.isBedrockPlayer(player) ? form : dialog;
+    }
+
+    /**
      * Copies how this inventory is shown (as a dialog or not) to another one.
      *
      * @param other the inventory to copy to
@@ -69,6 +97,7 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     @NotNull
     protected <B extends InventoryBuilder<?>> B copyDialogTo(@NotNull B other) {
         other.setDialog(dialog, dialogColumns);
+        other.setForm(form);
         return other;
     }
 
@@ -280,15 +309,15 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     /**
      * Opens the inventory to the player.
      * <p>
-     * If its 'Dialog' is true and it is tracked
+     * If it is a menu for the player (see {@link #isMenuFor(Player)}) and it is tracked
      * (see {@link io.github.anjoismysign.bloblib.api.BlobLibInventoryAPI#trackInventory}),
-     * it is shown as a dialog instead, unless it already is.
-     * An untracked inventory has no handlers for a dialog to run, so it is always opened as an inventory.
+     * it is shown as a dialog, or as a Geyser form to a Bedrock player, instead, unless it already is.
+     * An untracked inventory has no handlers for a menu to run, so it is always opened as an inventory.
      *
      * @param player the player
      */
     public void open(Player player) {
-        if (isDialog() && this instanceof SharableInventory<?> sharableInventory
+        if (isMenuFor(player) && this instanceof SharableInventory<?> sharableInventory
                 && BlobLib.getInstance().getInventoryTrackerManager().openDialog(player, sharableInventory))
             return;
         @Nullable Inventory inventory = getInventory();

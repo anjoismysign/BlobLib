@@ -141,10 +141,10 @@ public final class DialogEditor<T> {
                         removeDisplay, ignored -> show(), onClose, clickSound)));
         if (onReturn != null)
             menu.add(new DialogMenu.Entry(
-                    DialogMenu.buttonLabel(inventory, "Return", Component.translatable("gui.back")),
+                    DialogMenu.buttonLabel(inventory, "Return", Component.translatable("gui.back", "Back")),
                     null,
                     () -> onReturn.accept(player)));
-        menu.exit(Component.translatable("gui.cancel"), onClose == null ? null : () -> onClose.accept(player));
+        menu.exit(Component.translatable("gui.cancel", "Cancel"), onClose == null ? null : () -> onClose.accept(player));
         menu.show(player);
     }
 }

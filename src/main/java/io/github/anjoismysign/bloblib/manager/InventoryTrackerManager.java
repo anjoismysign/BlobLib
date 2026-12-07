@@ -69,12 +69,12 @@ public class InventoryTrackerManager implements Listener {
     }
 
     /**
-     * Opens the tracked inventory to the player: as a dialog if its 'Dialog' is true,
-     * else as an inventory.
+     * Opens the tracked inventory to the player: as a dialog (or a Geyser form to a Bedrock player)
+     * if it is a menu for the player, else as an inventory.
      */
     private void open(@NotNull Player player, @NotNull InventoryTracker<?, ?> tracker) {
         SharableInventory<?> inventory = tracker.getInventory();
-        if (inventory.isDialog()) {
+        if (inventory.isMenuFor(player)) {
             dialogs.show(player, tracker);
             return;
         }
@@ -139,7 +139,7 @@ public class InventoryTrackerManager implements Listener {
         String locale = event.getLocale();
         result.setLocale(locale);
         this.tracker.put(result.getInventory().getInventory(), result);
-        if (result.getInventory().isDialog())
+        if (result.getInventory().isMenuFor(player))
             dialogs.refresh(player);
     }
 

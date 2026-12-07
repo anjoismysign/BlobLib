@@ -18,7 +18,8 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                                                  @NotNull String locale,
                                                                  @NotNull String path,
                                                                  boolean dialog,
-                                                                 int dialogColumns) implements DataAsset, Localizable {
+                                                                 int dialogColumns,
+                                                                 boolean form) implements DataAsset, Localizable {
     /**
      * Columns a dialog lays its buttons out in when 'Dialog-Columns' is not set.
      */
@@ -35,6 +36,21 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                    @NotNull String locale,
                                    @NotNull String path) {
         this(title, size, buttonManager, type, reference, locale, path, false, DEFAULT_DIALOG_COLUMNS);
+    }
+
+    /**
+     * Builds a carrier that is shown to Bedrock players as a form whenever it is shown to Java players as a dialog.
+     */
+    public InventoryBuilderCarrier(@NotNull String title,
+                                   int size,
+                                   @NotNull ButtonManager<T> buttonManager,
+                                   @Nullable String type,
+                                   @NotNull String reference,
+                                   @NotNull String locale,
+                                   @NotNull String path,
+                                   boolean dialog,
+                                   int dialogColumns) {
+        this(title, size, buttonManager, type, reference, locale, path, dialog, dialogColumns, dialog);
     }
 
     public InventoryBuilderCarrier {
@@ -83,7 +99,7 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                 .fromConfigurationSection(buttonsSection, locale, reference);
         return new InventoryBuilderCarrier<>(title, size, buttonManager,
                 null, reference, locale, path,
-                isDialog(configurationSection), dialogColumns(configurationSection));
+                isDialog(configurationSection), dialogColumns(configurationSection), isForm(configurationSection));
     }
 
     public static InventoryBuilderCarrier<MetaInventoryButton> META_FROM_CONFIGURATION_SECTION(
@@ -118,12 +134,12 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                 .fromConfigurationSection(buttonsSection, locale, reference);
         return new InventoryBuilderCarrier<>(title, size, buttonManager,
                 type, reference, locale, path,
-                isDialog(configurationSection), dialogColumns(configurationSection));
+                isDialog(configurationSection), dialogColumns(configurationSection), isForm(configurationSection));
     }
 
     public InventoryBuilderCarrier<T> setLocale(@NotNull String locale) {
         Objects.requireNonNull(locale, "'locale' cannot be null!");
-        return new InventoryBuilderCarrier<>(title, size, buttonManager, type, reference, locale, path, dialog, dialogColumns);
+        return new InventoryBuilderCarrier<>(title, size, buttonManager, type, reference, locale, path, dialog, dialogColumns, form);
     }
 
     /**
@@ -132,6 +148,14 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
      */
     private static boolean isDialog(@NotNull ConfigurationSection configurationSection) {
         return configurationSection.getBoolean("Dialog", false);
+    }
+
+    /**
+     * Whether the section asks to be shown to Bedrock players as a Geyser form, through 'Form: true'.
+     * If 'Form' is missing, it follows 'Dialog'.
+     */
+    private static boolean isForm(@NotNull ConfigurationSection configurationSection) {
+        return configurationSection.getBoolean("Form", isDialog(configurationSection));
     }
 
     private static int dialogColumns(@NotNull ConfigurationSection configurationSection) {

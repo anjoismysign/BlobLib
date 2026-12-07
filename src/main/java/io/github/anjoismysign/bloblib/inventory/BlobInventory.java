@@ -20,6 +20,7 @@ public class BlobInventory extends SharableInventory<InventoryButton> {
                 carrier.locale(),
                 carrier.path());
         inventory.setDialog(carrier.dialog(), carrier.dialogColumns());
+        inventory.setForm(carrier.form());
         return inventory;
     }
 
@@ -40,6 +41,7 @@ public class BlobInventory extends SharableInventory<InventoryButton> {
                 carrier.locale(),
                 carrier.path());
         inventory.setDialog(carrier.dialog(), carrier.dialogColumns());
+        inventory.setForm(carrier.form());
         return inventory;
     }
 

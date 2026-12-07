@@ -108,20 +108,20 @@ public final class DialogSelector<T> {
         }
         if (current > 1)
             menu.add(new DialogMenu.Entry(
-                    DialogMenu.buttonLabel(inventory, "Previous-Page", Component.translatable("spectatorMenu.previous_page")),
+                    DialogMenu.buttonLabel(inventory, "Previous-Page", Component.translatable("spectatorMenu.previous_page", "Previous Page")),
                     null,
                     () -> show(current - 1)));
         if (current < totalPages)
             menu.add(new DialogMenu.Entry(
-                    DialogMenu.buttonLabel(inventory, "Next-Page", Component.translatable("spectatorMenu.next_page")),
+                    DialogMenu.buttonLabel(inventory, "Next-Page", Component.translatable("spectatorMenu.next_page", "Next Page")),
                     null,
                     () -> show(current + 1)));
         if (onReturn != null)
             menu.add(new DialogMenu.Entry(
-                    DialogMenu.buttonLabel(inventory, "Return", Component.translatable("gui.back")),
+                    DialogMenu.buttonLabel(inventory, "Return", Component.translatable("gui.back", "Back")),
                     null,
                     () -> onReturn.accept(player)));
-        menu.exit(Component.translatable("gui.cancel"), onClose == null ? null : () -> onClose.accept(player));
+        menu.exit(Component.translatable("gui.cancel", "Cancel"), onClose == null ? null : () -> onClose.accept(player));
         menu.show(player);
     }
 

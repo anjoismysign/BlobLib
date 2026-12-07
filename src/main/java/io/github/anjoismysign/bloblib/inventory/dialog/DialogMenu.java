@@ -32,6 +32,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * A menu of buttons shown as a dialog: the common ground of every BlobLib dialog.
  * <p>
+ * Bedrock players (see {@link BedrockForms}) are shown it as a Geyser simple form instead:
+ * the body becomes the form's content, each button a form button (its tooltip's first line under
+ * its label), and the exit the last button, which closing the form also clicks.
+ * <p>
  * Every callback runs on the main thread, and a shown menu is acted on once
  * (one of its buttons, or its exit): a menu that should stay open after a click shows itself again.
  */
@@ -46,6 +50,10 @@ public final class DialogMenu {
     private final int columns;
     private final List<Entry> entries;
     private final List<DialogBody> body;
+    /**
+     * The body as text, for forms, which can't show items.
+     */
+    private final List<Component> formBody;
     @NotNull
     private Component exitLabel;
     @Nullable
@@ -100,7 +108,8 @@ public final class DialogMenu {
         this.columns = Math.max(1, columns);
         this.entries = new ArrayList<>();
         this.body = new ArrayList<>();
-        this.exitLabel = Component.translatable("gui.done");
+        this.formBody = new ArrayList<>();
+        this.exitLabel = Component.translatable("gui.done", "Done");
     }
 
     @NotNull
@@ -115,6 +124,7 @@ public final class DialogMenu {
     @NotNull
     public DialogMenu addBodyItem(@NotNull ItemStack itemStack) {
         body.add(DialogBody.item(itemStack).showTooltip(true).build());
+        formBody.add(label(itemStack));
         return this;
     }
 
@@ -124,6 +134,7 @@ public final class DialogMenu {
     @NotNull
     public DialogMenu addBodyText(@NotNull Component text) {
         body.add(DialogBody.plainMessage(text));
+        formBody.add(text);
         return this;
     }
 
@@ -154,14 +165,21 @@ public final class DialogMenu {
         Objects.requireNonNull(player, "'player' cannot be null");
         // A shown menu is acted on once: replaying another of its buttons afterwards does nothing.
         AtomicBoolean acted = new AtomicBoolean();
+        Runnable exit = onExit == null ? () -> {
+        } : onExit;
+        if (BedrockForms.isBedrockPlayer(player)) {
+            leaveScreen(player);
+            if (MenuForm.send(player, title, formBody, List.copyOf(entries), exitLabel,
+                    runnable -> once(acted, runnable), exit))
+                return;
+            // Couldn't be sent as a form: Geyser shows dialogs as forms of its own, so fall back to the dialog.
+        }
         List<ActionButton> buttons = entries.stream()
                 .map(entry -> ActionButton.builder(entry.label())
                         .tooltip(entry.tooltip())
                         .action(callback(acted, entry.onClick()))
                         .build())
                 .toList();
-        Runnable exit = onExit == null ? () -> {
-        } : onExit;
         ActionButton exitButton = ActionButton.builder(exitLabel)
                 .action(callback(acted, exit))
                 .build();
@@ -177,22 +195,32 @@ public final class DialogMenu {
                         .columns(columns)
                         .exitAction(exitButton)
                         .build()));
+        leaveScreen(player);
+        player.showDialog(dialog);
+    }
+
+    /**
+     * Leaves whatever the player is looking at, before a dialog or a form is shown.
+     */
+    private static void leaveScreen(@NotNull Player player) {
         // The client goes back to the screen a dialog was shown over once the dialog closes:
         // an inventory left open would come back when leaving the dialog. Close it first,
         // so its close events run now, the same as opening another inventory would.
+        // Bedrock clients can't show a form over an inventory at all.
         if (player.getOpenInventory().getType() != InventoryType.CRAFTING)
             player.closeInventory(InventoryCloseEvent.Reason.OPEN_NEW);
         BlobLib.getInstance().getInventoryTrackerManager().getDialogs().onDialogShown(player);
-        player.showDialog(dialog);
+    }
+
+    static void once(@NotNull AtomicBoolean acted, @NotNull Runnable runnable) {
+        if (acted.compareAndSet(false, true))
+            runSync(runnable);
     }
 
     @NotNull
     private static DialogAction callback(@NotNull AtomicBoolean acted,
                                          @NotNull Runnable runnable) {
-        return DialogAction.customClick((response, audience) -> {
-            if (acted.compareAndSet(false, true))
-                runSync(runnable);
-        }, CALLBACK_OPTIONS);
+        return DialogAction.customClick((response, audience) -> once(acted, runnable), CALLBACK_OPTIONS);
     }
 
     /**

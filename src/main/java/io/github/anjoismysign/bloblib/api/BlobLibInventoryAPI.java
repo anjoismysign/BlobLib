@@ -174,8 +174,8 @@ public class BlobLibInventoryAPI {
      * @param onReturn         what's consumed when the player returns the selector
      * @param onClose          what's consumed when the player closes the selector
      * @param <T>              the type of the selector
-     * @return the selector, null if the BlobInventory is shown as a dialog ('Dialog: true'),
-     * in which case a {@link DialogSelector} is shown instead
+     * @return the selector, null if the BlobInventory is shown to the player as a dialog ('Dialog: true')
+     * or, to a Bedrock player, as a Geyser form ('Form: true'), in which case a {@link DialogSelector} is shown instead
      */
     @Nullable
     public <T> BlobSelector<T> customSelector(@NotNull String blobInventoryKey,
@@ -190,7 +190,7 @@ public class BlobLibInventoryAPI {
                                               @Nullable String clickSound) {
         BlobInventory inventory = getInventoryManager().cloneInventory(blobInventoryKey, player.getLocale());
         inventory.setTitle(inventory.getTitle().replace("%variable%", dataType.toUpperCase()));
-        if (inventory.isDialog()) {
+        if (inventory.isMenuFor(player)) {
             DialogSelector.select(inventory, player, selectorList, onSelect, display, onReturn, onClose, clickSound);
             return null;
         }
@@ -268,8 +268,8 @@ public class BlobLibInventoryAPI {
      * @param onReturn         what's consumed when the player returns the editor
      * @param onClose          what's consumed when the player closes the editor
      * @param <T>              the type of the editor
-     * @return the editor, null if the BlobInventory is shown as a dialog ('Dialog: true'),
-     * in which case a {@link DialogEditor} is shown instead
+     * @return the editor, null if the BlobInventory is shown to the player as a dialog ('Dialog: true')
+     * or, to a Bedrock player, as a Geyser form ('Form: true'), in which case a {@link DialogEditor} is shown instead
      */
     @Nullable
     public <T> BlobEditor<T> customEditor(@NotNull String blobInventoryKey,
@@ -287,7 +287,7 @@ public class BlobLibInventoryAPI {
                                           @Nullable String clickSound) {
         BlobInventory inventory = getInventoryManager().cloneInventory(blobInventoryKey, player.getLocale());
         inventory.setTitle(inventory.getTitle().replace("%variable%", dataType.toUpperCase()));
-        if (inventory.isDialog()) {
+        if (inventory.isMenuFor(player)) {
             DialogEditor.edit(inventory, player, addCollection, onAdd, addDisplay,
                     viewCollection, removeDisplay, onRemove, onReturn, onClose, clickSound);
             return null;

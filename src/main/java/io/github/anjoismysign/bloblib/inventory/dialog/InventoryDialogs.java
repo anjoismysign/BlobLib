@@ -145,7 +145,7 @@ public final class InventoryDialogs implements Listener {
                         return;
                     menu.add(DialogMenu.Entry.ofItem(itemStack, () -> click(player, session, key)));
                 });
-        menu.exit(Component.translatable("gui.done"), () -> {
+        menu.exit(Component.translatable("gui.done", "Done"), () -> {
             if (isCurrent(player, session))
                 sessions.remove(player.getUniqueId());
             end(player, session);
