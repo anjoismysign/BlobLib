@@ -32,7 +32,7 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     @Nullable
     protected String locale;
     protected final Map<String, ItemStack> defaultButtons = new HashMap<>();
-    private boolean dialog;
+    private boolean dialog = InventoryBuilderCarrier.DEFAULT_DIALOG;
     private int dialogColumns = InventoryBuilderCarrier.DEFAULT_DIALOG_COLUMNS;
     private boolean form = InventoryBuilderCarrier.DEFAULT_FORM;
 
