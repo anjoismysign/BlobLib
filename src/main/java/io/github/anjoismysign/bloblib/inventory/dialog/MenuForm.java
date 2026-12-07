@@ -78,21 +78,32 @@ final class MenuForm {
 
     /**
      * A form button can't show a tooltip: a line goes under the label instead.
-     * The item's 'Form.Label' and 'Form.Tooltip' (see {@link ItemForm}) come first, else its name
-     * and the first line of its tooltip.
+     * The item's 'Form.Label' and 'Form.Tooltip' (see {@link ItemForm}) come first, and keep their
+     * formatting codes, since an admin wrote them for the form. Else the item's name and the first
+     * line of its tooltip are used, without their formatting codes.
      */
     @NotNull
     private static String button(@NotNull DialogMenu.Entry entry, @NotNull Locale locale) {
         ItemForm form = entry.form();
-        String label = form.label() != null ? form.label() : legacy(entry.label(), locale);
+        String label = form.label() != null
+                ? form.label()
+                : stripCodes(legacy(entry.label(), locale));
         String secondLine;
         if (form.tooltip() != null) {
             secondLine = form.tooltip();
         } else {
             @Nullable Component tooltip = entry.tooltip();
-            secondLine = tooltip == null ? "" : legacy(tooltip, locale).lines().findFirst().orElse("");
+            secondLine = tooltip == null
+                    ? ""
+                    : stripCodes(legacy(tooltip, locale).lines().findFirst().orElse(""));
         }
-        return (secondLine.isBlank() ? label : label + "\n§r" + secondLine).replaceAll("§.", "");
+        // §r so the label's formatting doesn't carry over to the second line.
+        return secondLine.isBlank() ? label : label + "\n§r" + secondLine;
+    }
+
+    @NotNull
+    private static String stripCodes(@NotNull String text) {
+        return text.replaceAll("§.", "");
     }
 
     /**
