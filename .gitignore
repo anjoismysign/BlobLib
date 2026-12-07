@@ -131,4 +131,4 @@ run/
 /tools/__pycache__/
 /.settings/
 /.vscode/
-/.claude/settings.json
+/.claude/
