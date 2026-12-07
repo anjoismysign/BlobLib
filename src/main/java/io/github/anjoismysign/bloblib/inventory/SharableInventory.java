@@ -61,7 +61,7 @@ public class SharableInventory<T extends InventoryButton> extends InventoryBuild
      */
     @NotNull
     public SharableInventory<T> copy() {
-        return new SharableInventory<>(getTitle(), getSize(), getButtonManager().copy(), key, locale, path);
+        return copyDialogTo(new SharableInventory<>(getTitle(), getSize(), getButtonManager().copy(), key, locale, path));
     }
 
     /**

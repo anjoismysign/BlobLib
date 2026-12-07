@@ -16,7 +16,32 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                                                  @Nullable String type,
                                                                  @NotNull String reference,
                                                                  @NotNull String locale,
-                                                                 @NotNull String path) implements DataAsset, Localizable {
+                                                                 @NotNull String path,
+                                                                 boolean dialog,
+                                                                 int dialogColumns) implements DataAsset, Localizable {
+    /**
+     * Columns a dialog lays its buttons out in when 'Dialog-Columns' is not set.
+     */
+    public static final int DEFAULT_DIALOG_COLUMNS = 2;
+
+    /**
+     * Builds a carrier that is shown as an inventory, as every carrier was before dialogs.
+     */
+    public InventoryBuilderCarrier(@NotNull String title,
+                                   int size,
+                                   @NotNull ButtonManager<T> buttonManager,
+                                   @Nullable String type,
+                                   @NotNull String reference,
+                                   @NotNull String locale,
+                                   @NotNull String path) {
+        this(title, size, buttonManager, type, reference, locale, path, false, DEFAULT_DIALOG_COLUMNS);
+    }
+
+    public InventoryBuilderCarrier {
+        if (dialogColumns < 1)
+            dialogColumns = DEFAULT_DIALOG_COLUMNS;
+    }
+
     @Override
     @NotNull
     public String identifier() {
@@ -57,7 +82,8 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
         BlobButtonManager buttonManager = BlobButtonManager
                 .fromConfigurationSection(buttonsSection, locale, reference);
         return new InventoryBuilderCarrier<>(title, size, buttonManager,
-                null, reference, locale, path);
+                null, reference, locale, path,
+                isDialog(configurationSection), dialogColumns(configurationSection));
     }
 
     public static InventoryBuilderCarrier<MetaInventoryButton> META_FROM_CONFIGURATION_SECTION(
@@ -91,12 +117,25 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
         MetaBlobButtonManager buttonManager = MetaBlobButtonManager
                 .fromConfigurationSection(buttonsSection, locale, reference);
         return new InventoryBuilderCarrier<>(title, size, buttonManager,
-                type, reference, locale, path);
+                type, reference, locale, path,
+                isDialog(configurationSection), dialogColumns(configurationSection));
     }
 
     public InventoryBuilderCarrier<T> setLocale(@NotNull String locale) {
         Objects.requireNonNull(locale, "'locale' cannot be null!");
-        return new InventoryBuilderCarrier<>(title, size, buttonManager, type, reference, locale, path);
+        return new InventoryBuilderCarrier<>(title, size, buttonManager, type, reference, locale, path, dialog, dialogColumns);
+    }
+
+    /**
+     * Whether the section asks to be shown as a dialog, through 'Dialog: true'.
+     * Anything else, a missing key included, keeps the inventory.
+     */
+    private static boolean isDialog(@NotNull ConfigurationSection configurationSection) {
+        return configurationSection.getBoolean("Dialog", false);
+    }
+
+    private static int dialogColumns(@NotNull ConfigurationSection configurationSection) {
+        return configurationSection.getInt("Dialog-Columns", DEFAULT_DIALOG_COLUMNS);
     }
 
 }

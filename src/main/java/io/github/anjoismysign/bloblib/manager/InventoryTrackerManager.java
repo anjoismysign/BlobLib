@@ -5,7 +5,6 @@ import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.api.BlobLibTranslatableAPI;
 import io.github.anjoismysign.bloblib.inventory.BlobInventory;
 import io.github.anjoismysign.bloblib.inventory.BlobInventoryTracker;
-import io.github.anjoismysign.bloblib.inventory.ClickEventProcessor;
 import io.github.anjoismysign.bloblib.inventory.InventoryButton;
 import io.github.anjoismysign.bloblib.inventory.InventoryDataRegistry;
 import io.github.anjoismysign.bloblib.inventory.InventoryTracker;
@@ -13,6 +12,7 @@ import io.github.anjoismysign.bloblib.inventory.MetaBlobInventory;
 import io.github.anjoismysign.bloblib.inventory.MetaBlobInventoryTracker;
 import io.github.anjoismysign.bloblib.inventory.MetaInventoryButton;
 import io.github.anjoismysign.bloblib.inventory.SharableInventory;
+import io.github.anjoismysign.bloblib.inventory.dialog.InventoryDialogs;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -34,12 +34,51 @@ public class InventoryTrackerManager implements Listener {
     private final BlobLib plugin;
     private final Map<Inventory, InventoryTracker<?, ?>> tracker;
     private final Map<UUID, InventoryTracker<?, ?>> playerTracker;
+    private final InventoryDialogs dialogs;
 
     public InventoryTrackerManager() {
         plugin = BlobLib.getInstance();
         Bukkit.getPluginManager().registerEvents(this, plugin);
         this.tracker = new WeakHashMap<>();
         this.playerTracker = Maps.newHashMap();
+        this.dialogs = new InventoryDialogs(plugin);
+    }
+
+    /**
+     * @return what shows tracked inventories whose 'Dialog' is true as dialogs
+     */
+    @NotNull
+    public InventoryDialogs getDialogs() {
+        return dialogs;
+    }
+
+    /**
+     * Shows a tracked inventory to the player as a dialog, unless it already is.
+     *
+     * @param player    the player
+     * @param inventory the inventory, whose 'Dialog' is true
+     * @return false if the inventory isn't tracked, so it can't be shown as a dialog
+     */
+    public boolean openDialog(@NotNull Player player, @NotNull SharableInventory<?> inventory) {
+        @Nullable InventoryTracker<?, ?> inventoryTracker = this.tracker.get(inventory.getInventory());
+        if (inventoryTracker == null || inventoryTracker.getInventory() != inventory)
+            return false;
+        if (!dialogs.isShowing(player, inventory))
+            dialogs.show(player, inventoryTracker);
+        return true;
+    }
+
+    /**
+     * Opens the tracked inventory to the player: as a dialog if its 'Dialog' is true,
+     * else as an inventory.
+     */
+    private void open(@NotNull Player player, @NotNull InventoryTracker<?, ?> tracker) {
+        SharableInventory<?> inventory = tracker.getInventory();
+        if (inventory.isDialog()) {
+            dialogs.show(player, tracker);
+            return;
+        }
+        inventory.open(player);
     }
 
     /**
@@ -62,7 +101,7 @@ public class InventoryTrackerManager implements Listener {
         BlobInventoryTracker tracker = BlobInventoryTracker.of(inventory, locale, registry);
         this.tracker.put(inventory.getInventory(), tracker);
         this.playerTracker.put(player.getUniqueId(), tracker);
-        inventory.open(player);
+        open(player, tracker);
         return tracker;
     }
 
@@ -86,7 +125,7 @@ public class InventoryTrackerManager implements Listener {
         MetaBlobInventoryTracker tracker = MetaBlobInventoryTracker.of(inventory, locale, registry);
         this.tracker.put(inventory.getInventory(), tracker);
         this.playerTracker.put(player.getUniqueId(), tracker);
-        inventory.open(player);
+        open(player, tracker);
         return tracker;
     }
 
@@ -100,6 +139,8 @@ public class InventoryTrackerManager implements Listener {
         String locale = event.getLocale();
         result.setLocale(locale);
         this.tracker.put(result.getInventory().getInventory(), result);
+        if (result.getInventory().isDialog())
+            dialogs.refresh(player);
     }
 
     @EventHandler
@@ -144,16 +185,7 @@ public class InventoryTrackerManager implements Listener {
                         e2.getValue().isCancelInteraction(),
                         e1.getValue().isCancelInteraction()
                 ))
-                .forEach(entry -> {
-                    String key = entry.getKey();
-                    var button = entry.getValue();
-                    if (!button.handleAll(player)) {
-                        return;
-                    }
-                    event.setCancelled(button.isCancelInteraction());
-                    registry.processSingleClickEvent(key, event);
-                    button.accept(ClickEventProcessor.of(event, registry));
-                });
+                .forEach(entry -> registry.processButtonClick(entry.getKey(), entry.getValue(), player, event));
     }
 
     @EventHandler

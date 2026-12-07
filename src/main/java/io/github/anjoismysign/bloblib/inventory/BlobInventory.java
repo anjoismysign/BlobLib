@@ -12,13 +12,15 @@ public class BlobInventory extends SharableInventory<InventoryButton> {
 
     public static BlobInventory ofInventoryBuilderCarrier(InventoryBuilderCarrier<InventoryButton> carrier) {
         String title = Objects.requireNonNull(carrier.title(), "title cannot be null");
-        return new BlobInventory(
+        BlobInventory inventory = new BlobInventory(
                 title,
                 carrier.size(),
                 carrier.buttonManager().copy(),
                 carrier.reference(),
                 carrier.locale(),
                 carrier.path());
+        inventory.setDialog(carrier.dialog(), carrier.dialogColumns());
+        return inventory;
     }
 
     @NotNull
@@ -30,13 +32,15 @@ public class BlobInventory extends SharableInventory<InventoryButton> {
         Objects.requireNonNull(carrier, "'" + key + "' doesn't point to a BlobInventory");
 
         String title = Objects.requireNonNull(carrier.title(), "title cannot be null");
-        return new BlobInventory(
+        BlobInventory inventory = new BlobInventory(
                 title,
                 carrier.size(),
                 carrier.buttonManager().copy(),
                 carrier.reference(),
                 carrier.locale(),
                 carrier.path());
+        inventory.setDialog(carrier.dialog(), carrier.dialogColumns());
+        return inventory;
     }
 
     @NotNull
@@ -66,12 +70,12 @@ public class BlobInventory extends SharableInventory<InventoryButton> {
     @Override
     @NotNull
     public BlobInventory copy() {
-        return new BlobInventory(
+        return copyDialogTo(new BlobInventory(
                 getTitle(),
                 getSize(),
                 getButtonManager().copy(),
                 getKey(),
                 getLocale(),
-                getPath());
+                getPath()));
     }
 }

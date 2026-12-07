@@ -103,6 +103,37 @@ public class InventoryDataRegistry<T extends InventoryButton> {
     }
 
     /**
+     * @param button the button to check
+     * @return true if a click event was set for the specified button through {@link #onClick(String, Consumer)}
+     */
+    public boolean hasClickEvent(String button) {
+        return this.singleClickEvents.containsKey(button);
+    }
+
+    /**
+     * Will process a click on a button, the same way whether it came from
+     * an inventory or a dialog: checks the button's requirements, then runs
+     * the button's own click event, then the click events for all buttons.
+     *
+     * @param key    the key of the clicked button
+     * @param button the clicked button
+     * @param player the player who clicked
+     * @param event  the click event
+     * @return false if the player didn't meet the button's requirements, true otherwise
+     */
+    public boolean processButtonClick(@NotNull String key,
+                                      @NotNull InventoryButton button,
+                                      @NotNull Player player,
+                                      @NotNull InventoryClickEvent event) {
+        if (!button.handleAll(player))
+            return false;
+        event.setCancelled(button.isCancelInteraction());
+        processSingleClickEvent(key, event);
+        button.accept(ClickEventProcessor.of(event, this));
+        return true;
+    }
+
+    /**
      * Will process the click event for the specified button.
      * This is used for specific buttons that have a click event.
      *

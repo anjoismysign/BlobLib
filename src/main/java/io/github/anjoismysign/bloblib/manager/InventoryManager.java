@@ -56,13 +56,13 @@ public class InventoryManager {
         this.metaRegistries = new HashMap<>();
         this.blobInventoryManager = LocalizableDataAssetManager
                 .of(BlobLib.getInstance().getFileManager().getDirectory(DataAssetType.BLOB_INVENTORY),
-                        (LocalizableDataAssetManager.AssetReader<InventoryBuilderCarrier<InventoryButton>>) this::read,
+                        this::read,
                         DataAssetType.BLOB_INVENTORY,
                         InventoryManager::isInventory)
                 .overlaying(overlayHandler(DataAssetType.BLOB_INVENTORY, this::read));
         this.metaInventoryManager = LocalizableDataAssetManager
                 .of(BlobLib.getInstance().getFileManager().getDirectory(DataAssetType.META_BLOB_INVENTORY),
-                        (LocalizableDataAssetManager.AssetReader<InventoryBuilderCarrier<MetaInventoryButton>>) (section, locale, reference, filePath) -> {
+                        (section, locale, reference, filePath) -> {
                             InventoryBuilderCarrier<MetaInventoryButton> carrier = readMeta(section, locale, reference, filePath);
                             shards.computeIfAbsent(carrier.type(), _ -> new MetaInventoryShard())
                                     .addInventory(carrier, reference);

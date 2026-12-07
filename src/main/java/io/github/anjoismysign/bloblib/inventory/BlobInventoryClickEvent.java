@@ -18,10 +18,12 @@ public class BlobInventoryClickEvent extends InventoryClickEvent {
 
     public static BlobInventoryClickEvent of(@NotNull InventoryClickEvent event) {
         Objects.requireNonNull(event, "'event' cannot be null");
+        if (event instanceof DialogClickEvent dialogClickEvent)
+            return dialogClickEvent;
         return new BlobInventoryClickEvent(event.getView(), event.getSlotType(), event.getRawSlot(), event.getClick(), event.getAction());
     }
 
-    private BlobInventoryClickEvent(@NotNull InventoryView view, @NotNull InventoryType.SlotType type, int slot, @NotNull ClickType click, @NotNull InventoryAction action) {
+    protected BlobInventoryClickEvent(@NotNull InventoryView view, @NotNull InventoryType.SlotType type, int slot, @NotNull ClickType click, @NotNull InventoryAction action) {
         super(view, type, slot, click, action);
         this.clickSound = "Builder.Button-Click";
         this.playClickSound = true;

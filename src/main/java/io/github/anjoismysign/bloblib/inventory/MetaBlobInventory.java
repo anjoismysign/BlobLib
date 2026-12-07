@@ -10,7 +10,7 @@ public class MetaBlobInventory extends SharableInventory<MetaInventoryButton> {
     private final String type;
 
     public static MetaBlobInventory fromInventoryBuilderCarrier(InventoryBuilderCarrier<MetaInventoryButton> carrier) {
-        return new MetaBlobInventory(
+        MetaBlobInventory inventory = new MetaBlobInventory(
                 carrier.title(),
                 carrier.size(),
                 carrier.buttonManager().copy(),
@@ -18,6 +18,8 @@ public class MetaBlobInventory extends SharableInventory<MetaInventoryButton> {
                 carrier.reference(),
                 carrier.locale(),
                 carrier.path());
+        inventory.setDialog(carrier.dialog(), carrier.dialogColumns());
+        return inventory;
     }
 
     public MetaBlobInventory(@NotNull String title,
@@ -41,14 +43,14 @@ public class MetaBlobInventory extends SharableInventory<MetaInventoryButton> {
     @Override
     @NotNull
     public MetaBlobInventory copy() {
-        return new MetaBlobInventory(
+        return copyDialogTo(new MetaBlobInventory(
                 getTitle(),
                 getSize(),
                 getButtonManager().copy(),
                 getType(),
                 getKey(),
                 getLocale(),
-                getPath());
+                getPath()));
     }
 
     /**

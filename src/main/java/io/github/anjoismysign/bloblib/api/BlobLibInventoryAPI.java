@@ -12,6 +12,8 @@ import io.github.anjoismysign.bloblib.inventory.InventoryDataRegistry;
 import io.github.anjoismysign.bloblib.inventory.InventoryTracker;
 import io.github.anjoismysign.bloblib.inventory.MetaBlobInventoryTracker;
 import io.github.anjoismysign.bloblib.inventory.MetaInventoryButton;
+import io.github.anjoismysign.bloblib.inventory.dialog.DialogEditor;
+import io.github.anjoismysign.bloblib.inventory.dialog.DialogSelector;
 import io.github.anjoismysign.bloblib.manager.InventoryManager;
 import io.github.anjoismysign.bloblib.manager.InventoryTrackerManager;
 import io.github.anjoismysign.bloblib.manager.MetaInventoryShard;
@@ -172,7 +174,8 @@ public class BlobLibInventoryAPI {
      * @param onReturn         what's consumed when the player returns the selector
      * @param onClose          what's consumed when the player closes the selector
      * @param <T>              the type of the selector
-     * @return the selector
+     * @return the selector, null if the BlobInventory is shown as a dialog ('Dialog: true'),
+     * in which case a {@link DialogSelector} is shown instead
      */
     @Nullable
     public <T> BlobSelector<T> customSelector(@NotNull String blobInventoryKey,
@@ -187,6 +190,10 @@ public class BlobLibInventoryAPI {
                                               @Nullable String clickSound) {
         BlobInventory inventory = getInventoryManager().cloneInventory(blobInventoryKey, player.getLocale());
         inventory.setTitle(inventory.getTitle().replace("%variable%", dataType.toUpperCase()));
+        if (inventory.isDialog()) {
+            DialogSelector.select(inventory, player, selectorList, onSelect, display, onReturn, onClose, clickSound);
+            return null;
+        }
         BlobSelector<T> selector = BlobSelector.build(inventory, player.getUniqueId(),
                 dataType, selectorList.get(), onReturn);
         selector.setButtonRangeKey(buttonRangeKey);
@@ -261,7 +268,8 @@ public class BlobLibInventoryAPI {
      * @param onReturn         what's consumed when the player returns the editor
      * @param onClose          what's consumed when the player closes the editor
      * @param <T>              the type of the editor
-     * @return the editor
+     * @return the editor, null if the BlobInventory is shown as a dialog ('Dialog: true'),
+     * in which case a {@link DialogEditor} is shown instead
      */
     @Nullable
     public <T> BlobEditor<T> customEditor(@NotNull String blobInventoryKey,
@@ -279,6 +287,11 @@ public class BlobLibInventoryAPI {
                                           @Nullable String clickSound) {
         BlobInventory inventory = getInventoryManager().cloneInventory(blobInventoryKey, player.getLocale());
         inventory.setTitle(inventory.getTitle().replace("%variable%", dataType.toUpperCase()));
+        if (inventory.isDialog()) {
+            DialogEditor.edit(inventory, player, addCollection, onAdd, addDisplay,
+                    viewCollection, removeDisplay, onRemove, onReturn, onClose, clickSound);
+            return null;
+        }
         Uber<BlobEditor<T>> uber = Uber.fly();
         uber.talk(BlobEditor.build(inventory, player.getUniqueId(),
                 dataType, owner -> {

@@ -31,6 +31,46 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     @Nullable
     protected String locale;
     protected final Map<String, ItemStack> defaultButtons = new HashMap<>();
+    private boolean dialog;
+    private int dialogColumns = InventoryBuilderCarrier.DEFAULT_DIALOG_COLUMNS;
+
+    /**
+     * @return true if this inventory is shown to players as a dialog instead of an inventory
+     */
+    public boolean isDialog() {
+        return dialog;
+    }
+
+    /**
+     * @return the columns a dialog lays its buttons out in
+     */
+    public int getDialogColumns() {
+        return dialogColumns;
+    }
+
+    /**
+     * Sets whether this inventory is shown to players as a dialog instead of an inventory.
+     *
+     * @param dialog        true to show it as a dialog
+     * @param dialogColumns the columns a dialog lays its buttons out in, at least 1
+     */
+    public void setDialog(boolean dialog, int dialogColumns) {
+        this.dialog = dialog;
+        this.dialogColumns = Math.max(1, dialogColumns);
+    }
+
+    /**
+     * Copies how this inventory is shown (as a dialog or not) to another one.
+     *
+     * @param other the inventory to copy to
+     * @param <B>   the type of the other inventory
+     * @return the other inventory
+     */
+    @NotNull
+    protected <B extends InventoryBuilder<?>> B copyDialogTo(@NotNull B other) {
+        other.setDialog(dialog, dialogColumns);
+        return other;
+    }
 
     public void setPath(@Nullable String path) {
         this.path = path;
@@ -237,7 +277,20 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
         }
     }
 
+    /**
+     * Opens the inventory to the player.
+     * <p>
+     * If its 'Dialog' is true and it is tracked
+     * (see {@link io.github.anjoismysign.bloblib.api.BlobLibInventoryAPI#trackInventory}),
+     * it is shown as a dialog instead, unless it already is.
+     * An untracked inventory has no handlers for a dialog to run, so it is always opened as an inventory.
+     *
+     * @param player the player
+     */
     public void open(Player player) {
+        if (isDialog() && this instanceof SharableInventory<?> sharableInventory
+                && BlobLib.getInstance().getInventoryTrackerManager().openDialog(player, sharableInventory))
+            return;
         @Nullable Inventory inventory = getInventory();
         Objects.requireNonNull(inventory, "Inventory is null!");
         player.openInventory(inventory);
