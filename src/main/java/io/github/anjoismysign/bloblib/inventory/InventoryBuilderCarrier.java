@@ -26,7 +26,13 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
     public static final int DEFAULT_DIALOG_COLUMNS = 2;
 
     /**
-     * Builds a carrier that is shown as an inventory, as every carrier was before dialogs.
+     * Whether Bedrock players are shown a form when 'Form' is not set.
+     */
+    public static final boolean DEFAULT_FORM = true;
+
+    /**
+     * Builds a carrier that is shown to Java players as an inventory, as every carrier was before dialogs,
+     * and to Bedrock players as a form.
      */
     public InventoryBuilderCarrier(@NotNull String title,
                                    int size,
@@ -35,11 +41,11 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                    @NotNull String reference,
                                    @NotNull String locale,
                                    @NotNull String path) {
-        this(title, size, buttonManager, type, reference, locale, path, false, DEFAULT_DIALOG_COLUMNS);
+        this(title, size, buttonManager, type, reference, locale, path, false, DEFAULT_DIALOG_COLUMNS, DEFAULT_FORM);
     }
 
     /**
-     * Builds a carrier that is shown to Bedrock players as a form whenever it is shown to Java players as a dialog.
+     * Builds a carrier that is shown to Bedrock players as a form.
      */
     public InventoryBuilderCarrier(@NotNull String title,
                                    int size,
@@ -50,7 +56,7 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                    @NotNull String path,
                                    boolean dialog,
                                    int dialogColumns) {
-        this(title, size, buttonManager, type, reference, locale, path, dialog, dialogColumns, dialog);
+        this(title, size, buttonManager, type, reference, locale, path, dialog, dialogColumns, DEFAULT_FORM);
     }
 
     public InventoryBuilderCarrier {
@@ -151,11 +157,11 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
     }
 
     /**
-     * Whether the section asks to be shown to Bedrock players as a Geyser form, through 'Form: true'.
-     * If 'Form' is missing, it follows 'Dialog'.
+     * Whether the section is shown to Bedrock players as a Geyser form.
+     * Only 'Form: false' keeps the inventory: a missing key shows the form.
      */
     private static boolean isForm(@NotNull ConfigurationSection configurationSection) {
-        return configurationSection.getBoolean("Form", isDialog(configurationSection));
+        return configurationSection.getBoolean("Form", DEFAULT_FORM);
     }
 
     private static int dialogColumns(@NotNull ConfigurationSection configurationSection) {

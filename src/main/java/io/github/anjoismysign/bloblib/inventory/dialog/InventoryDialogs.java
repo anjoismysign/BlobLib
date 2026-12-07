@@ -25,8 +25,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -48,6 +50,10 @@ import java.util.logging.Level;
 public final class InventoryDialogs implements Listener {
     private final BlobLib plugin;
     private final Map<UUID, Session> sessions;
+    /**
+     * Keys of the inventories already warned about having no button a menu can show.
+     */
+    private final Set<String> warnedEmpty;
     /**
      * The player a session's own dialog is being shown to, while it is.
      */
@@ -75,6 +81,7 @@ public final class InventoryDialogs implements Listener {
     public InventoryDialogs(@NotNull BlobLib plugin) {
         this.plugin = Objects.requireNonNull(plugin, "'plugin' cannot be null");
         this.sessions = new HashMap<>();
+        this.warnedEmpty = new HashSet<>();
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
@@ -151,9 +158,11 @@ public final class InventoryDialogs implements Listener {
             end(player, session);
         });
         if (menu.isEmpty()) {
-            plugin.getLogger().warning("'" + inventory.getKey() + "' has no button a dialog can show "
-                    + "(one that cancels the interaction and has actions, a click event or a meta), "
-                    + "so it is opened as an inventory.");
+            // Forms are the default for Bedrock players, so many inventories get here: warn once each.
+            if (warnedEmpty.add(inventory.getKey()))
+                plugin.getLogger().warning("'" + inventory.getKey() + "' has no button a dialog or form can show "
+                        + "(one that cancels the interaction and has actions, a click event or a meta), "
+                        + "so it is opened as an inventory. Set 'Form: false' to always open it as one for Bedrock players.");
             sessions.remove(player.getUniqueId());
             // Not through open(), which would show it as a dialog again.
             player.openInventory(inventory.getInventory());

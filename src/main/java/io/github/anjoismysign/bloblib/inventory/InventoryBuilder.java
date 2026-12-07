@@ -34,7 +34,7 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     protected final Map<String, ItemStack> defaultButtons = new HashMap<>();
     private boolean dialog;
     private int dialogColumns = InventoryBuilderCarrier.DEFAULT_DIALOG_COLUMNS;
-    private boolean form;
+    private boolean form = InventoryBuilderCarrier.DEFAULT_FORM;
 
     /**
      * @return true if this inventory is shown to players as a dialog instead of an inventory
@@ -62,7 +62,8 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
     }
 
     /**
-     * @return true if this inventory is shown to Bedrock players (through Geyser) as a form instead of an inventory
+     * @return true if this inventory is shown to Bedrock players (through Geyser) as a form instead of an inventory,
+     * which it is unless 'Form: false'
      */
     public boolean isForm() {
         return form;
