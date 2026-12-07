@@ -319,8 +319,9 @@ public abstract class InventoryBuilder<T extends InventoryButton> {
      */
     public void open(Player player) {
         if (isMenuFor(player) && this instanceof SharableInventory<?> sharableInventory
-                && BlobLib.getInstance().getInventoryTrackerManager().openDialog(player, sharableInventory))
+                && BlobLib.getInstance().getInventoryTrackerManager().openDialog(player, sharableInventory)) {
             return;
+        }
         @Nullable Inventory inventory = getInventory();
         Objects.requireNonNull(inventory, "Inventory is null!");
         player.openInventory(inventory);

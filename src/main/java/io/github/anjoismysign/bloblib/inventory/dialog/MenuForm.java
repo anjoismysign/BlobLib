@@ -28,32 +28,30 @@ final class MenuForm {
      * @param title     the menu's title
      * @param body      the menu's body, as text
      * @param entries   the menu's buttons
-     * @param exitLabel the text on the exit button, the last one, which closing the form also clicks
      * @param run       runs what the player chose
-     * @param exit      what happens when leaving
+     * @param dismiss   what happens when the player closes the form without clicking a button
      * @return false if the form couldn't be sent
      */
     static boolean send(@NotNull Player player,
                         @NotNull Component title,
                         @NotNull List<Component> body,
                         @NotNull List<DialogMenu.Entry> entries,
-                        @NotNull Component exitLabel,
                         @NotNull Consumer<Runnable> run,
-                        @NotNull Runnable exit) {
+                        @NotNull Runnable dismiss) {
         Locale locale = player.locale();
         SimpleForm.Builder builder = SimpleForm.builder()
                 .title(legacy(title, locale));
-        if (!body.isEmpty())
+        if (!body.isEmpty()) {
             builder.content(legacy(Component.join(JoinConfiguration.newlines(), body), locale));
+        }
         for (DialogMenu.Entry entry : entries) {
             builder.button(button(entry, locale));
         }
-        builder.button(legacy(exitLabel, locale));
         builder.validResultHandler(response -> {
             int id = response.clickedButtonId();
-            run.accept(id >= 0 && id < entries.size() ? entries.get(id).onClick() : exit);
+            run.accept(id >= 0 && id < entries.size() ? entries.get(id).onClick() : dismiss);
         });
-        builder.closedOrInvalidResultHandler(() -> run.accept(exit));
+        builder.closedOrInvalidResultHandler(() -> run.accept(dismiss));
         return BedrockForms.send(player, builder);
     }
 
@@ -64,10 +62,11 @@ final class MenuForm {
     private static String button(@NotNull DialogMenu.Entry entry, @NotNull Locale locale) {
         String label = legacy(entry.label(), locale);
         @Nullable Component tooltip = entry.tooltip();
-        if (tooltip == null)
+        if (tooltip == null) {
             return label;
+        }
         String firstLine = legacy(tooltip, locale).lines().findFirst().orElse("");
-        return firstLine.isBlank() ? label : label + "\n§r" + firstLine;
+        return (firstLine.isBlank() ? label : label + "\n§r" + firstLine).replaceAll("§.", "");
     }
 
     /**

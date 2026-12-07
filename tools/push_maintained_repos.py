@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Commit and push straight to the default branch of every repo in bloblib-memory/maintained repos.md.
+"""Commit and push straight to the default branch of every repo in bloblib-memory/maintained-repos.md.
 
 The counterpart to release_maintained_repos.py: that one carries a feature branch through
 a pull request, this one is for work already done in place on `main`/`master` — a version
@@ -31,7 +31,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained repos.md"
+DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained-repos.md"
 
 
 @dataclass

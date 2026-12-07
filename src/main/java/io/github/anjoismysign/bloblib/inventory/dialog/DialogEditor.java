@@ -22,8 +22,9 @@ import java.util.function.Supplier;
  * The editor lists the elements, and offers to add one (selected from the add collection),
  * to remove one (selected from the collection itself) and, if set, to return.
  * After adding or removing, the editor is shown again.
- * Its title, and the labels of its 'Add-Element', 'Remove-Element' and 'Return' buttons,
- * come from the inventory it stands for.
+ * Its title, and the labels of its 'Add-Element', 'Remove-Element', 'Return' and 'Close' buttons,
+ * come from the inventory it stands for. The 'Close' button is only shown if there is
+ * something to consume when closing.
  *
  * @param <T> the type of the elements
  */
@@ -63,7 +64,7 @@ public final class DialogEditor<T> {
      * @param removeDisplay  the item that shows an element being edited
      * @param onRemove       what's consumed when an element is removed
      * @param onReturn       what's consumed when the player returns, if null there's no return button
-     * @param onClose        what's consumed when the player leaves the dialog
+     * @param onClose        what's consumed when the player leaves the dialog, if null there's no close button
      * @param clickSound     the sound played when an element is selected, if null 'Builder.Button-Click'
      * @param <T>            the type of the elements
      */
@@ -119,8 +120,9 @@ public final class DialogEditor<T> {
                             : DialogMenu.label(itemStack);
                 })
                 .toList();
-        if (!labels.isEmpty())
+        if (!labels.isEmpty()) {
             menu.addBodyText(Component.join(JoinConfiguration.newlines(), labels));
+        }
         menu.add(new DialogMenu.Entry(
                 DialogMenu.buttonLabel(inventory, "Add-Element", Component.text("+")),
                 null,
@@ -144,7 +146,13 @@ public final class DialogEditor<T> {
                     DialogMenu.buttonLabel(inventory, "Return", Component.translatable("gui.back", "Back")),
                     null,
                     () -> onReturn.accept(player)));
-        menu.exit(Component.translatable("gui.cancel", "Cancel"), onClose == null ? null : () -> onClose.accept(player));
+        if (onClose != null) {
+            menu.add(new DialogMenu.Entry(
+                    DialogMenu.buttonLabel(inventory, "Close", Component.translatable("gui.cancel", "Cancel")),
+                    null,
+                    () -> onClose.accept(player)));
+        }
+        menu.onDismiss(onClose == null ? null : () -> onClose.accept(player));
         menu.show(player);
     }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish a GitHub release for every repo in bloblib-memory/maintained repos.md.
+"""Publish a GitHub release for every repo in bloblib-memory/maintained-repos.md.
 
 Pass --repo PATH to release something else instead; `--repo .` releases BlobLib itself,
 which is Gradle rather than Maven but follows the same tagging convention.
@@ -53,7 +53,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained repos.md"
+DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained-repos.md"
 MAVEN_NS = "{http://maven.apache.org/POM/4.0.0}"
 POM = "pom.xml"
 

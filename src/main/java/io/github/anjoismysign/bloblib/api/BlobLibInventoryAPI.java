@@ -199,7 +199,7 @@ public class BlobLibInventoryAPI {
         selector.setButtonRangeKey(buttonRangeKey);
         selector.setItemsPerPage(selector.getSlots(buttonRangeKey)
                 == null ? 1 : selector.getSlots(buttonRangeKey).size());
-        if (display != null)
+        if (display != null) {
             selector.selectElement(player,
                     onSelect,
                     null,
@@ -207,10 +207,12 @@ public class BlobLibInventoryAPI {
                     selectorList::get,
                     onClose,
                     clickSound);
-        else
+        }
+        else {
             selector.selectElement(player,
                     onSelect,
                     null);
+        }
         return selector;
     }
 

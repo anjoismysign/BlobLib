@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Migrate legacy BlobMessage lang YAML to ModernMessage format, across every
-repo listed in bloblib-memory/maintained repos.md.
+repo listed in bloblib-memory/maintained-repos.md.
 
 Reuses the exact line-based rewrite from modernize_blob_messages.py: comments,
 quoting style, key order and line wrapping in untouched parts of the file are
@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from modernize_blob_messages import migrate_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_LIST = ROOT / "bloblib-memory" / "maintained repos.md"
+DEFAULT_LIST = ROOT / "bloblib-memory" / "maintained-repos.md"
 
 
 def parse_list(path: Path) -> list[Path]:
@@ -76,10 +76,10 @@ def lang_files(repo: Path):
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Migrate legacy BlobMessage lang YAML to ModernMessage format across maintained repos."
+        description="Migrate legacy BlobMessage lang YAML to ModernMessage format across maintained-repos."
     )
     parser.add_argument("-l", "--list", type=Path, default=DEFAULT_LIST,
-                         help="path to maintained repos.md (default: bloblib-memory/maintained repos.md)")
+                         help="path to maintained-repos.md (default: bloblib-memory/maintained-repos.md)")
     parser.add_argument("--only", nargs="*", default=None,
                          help="restrict to repos whose directory name matches one of these (case-insensitive)")
     parser.add_argument("--include-self", action="store_true",

@@ -33,11 +33,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * A menu of buttons shown as a dialog: the common ground of every BlobLib dialog.
  * <p>
  * Bedrock players (see {@link BedrockForms}) are shown it as a Geyser simple form instead:
- * the body becomes the form's content, each button a form button (its tooltip's first line under
- * its label), and the exit the last button, which closing the form also clicks.
+ * the body becomes the form's content and each button a form button (its tooltip's first line under its label).
+ * <p>
+ * A menu has no exit button of its own: whoever builds it adds one as an {@link Entry} if it needs one.
  * <p>
  * Every callback runs on the main thread, and a shown menu is acted on once
- * (one of its buttons, or its exit): a menu that should stay open after a click shows itself again.
+ * (one of its buttons, or its dismissal): a menu that should stay open after a click shows itself again.
  */
 public final class DialogMenu {
     private static final ClickCallback.Options CALLBACK_OPTIONS = ClickCallback.Options.builder()
@@ -54,10 +55,8 @@ public final class DialogMenu {
      * The body as text, for forms, which can't show items.
      */
     private final List<Component> formBody;
-    @NotNull
-    private Component exitLabel;
     @Nullable
-    private Runnable onExit;
+    private Runnable onDismiss;
 
     /**
      * A button of a menu.
@@ -109,7 +108,6 @@ public final class DialogMenu {
         this.entries = new ArrayList<>();
         this.body = new ArrayList<>();
         this.formBody = new ArrayList<>();
-        this.exitLabel = Component.translatable("gui.done", "Done");
     }
 
     @NotNull
@@ -139,15 +137,15 @@ public final class DialogMenu {
     }
 
     /**
-     * Sets the button that leaves the menu, which pressing Escape also clicks.
+     * Sets what happens when the player closes the menu without clicking any of its buttons.
+     * Only Bedrock forms report it: a Java client closes a dialog with Escape without telling the server.
+     * This adds no button.
      *
-     * @param label  the text on the button
-     * @param onExit what happens when leaving, if anything
+     * @param onDismiss what happens, if anything
      */
     @NotNull
-    public DialogMenu exit(@NotNull Component label, @Nullable Runnable onExit) {
-        this.exitLabel = Objects.requireNonNull(label, "'label' cannot be null");
-        this.onExit = onExit;
+    public DialogMenu onDismiss(@Nullable Runnable onDismiss) {
+        this.onDismiss = onDismiss;
         return this;
     }
 
@@ -157,7 +155,7 @@ public final class DialogMenu {
 
     /**
      * Shows the menu to the player.
-     * A menu without buttons is shown with its exit button alone.
+     * A Java player is shown a menu without buttons as a notice, whose only button is the client's own "OK".
      *
      * @param player the player
      */
@@ -165,13 +163,14 @@ public final class DialogMenu {
         Objects.requireNonNull(player, "'player' cannot be null");
         // A shown menu is acted on once: replaying another of its buttons afterwards does nothing.
         AtomicBoolean acted = new AtomicBoolean();
-        Runnable exit = onExit == null ? () -> {
-        } : onExit;
+        Runnable dismiss = onDismiss == null ? () -> {
+        } : onDismiss;
         if (BedrockForms.isBedrockPlayer(player)) {
             leaveScreen(player);
-            if (MenuForm.send(player, title, formBody, List.copyOf(entries), exitLabel,
-                    runnable -> once(acted, runnable), exit))
+            if (MenuForm.send(player, title, formBody, List.copyOf(entries),
+                    runnable -> once(acted, runnable), dismiss)) {
                 return;
+            }
             // Couldn't be sent as a form: Geyser shows dialogs as forms of its own, so fall back to the dialog.
         }
         List<ActionButton> buttons = entries.stream()
@@ -180,9 +179,6 @@ public final class DialogMenu {
                         .action(callback(acted, entry.onClick()))
                         .build())
                 .toList();
-        ActionButton exitButton = ActionButton.builder(exitLabel)
-                .action(callback(acted, exit))
-                .build();
         Dialog dialog = Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(title)
                         .canCloseWithEscape(true)
@@ -190,10 +186,9 @@ public final class DialogMenu {
                         .body(body)
                         .build())
                 .type(buttons.isEmpty()
-                        ? DialogType.notice(exitButton)
+                        ? DialogType.notice()
                         : DialogType.multiAction(buttons)
                         .columns(columns)
-                        .exitAction(exitButton)
                         .build()));
         leaveScreen(player);
         player.showDialog(dialog);

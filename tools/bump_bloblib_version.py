@@ -33,7 +33,7 @@ import github_release_maintained_repos as shared  # noqa: E402
 import set_bloblib_version as dep  # noqa: E402
 import set_own_version as own  # noqa: E402
 
-DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained repos.md"
+DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained-repos.md"
 
 
 def main() -> int:

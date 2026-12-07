@@ -63,8 +63,9 @@ public class InventoryTrackerManager implements Listener {
         @Nullable InventoryTracker<?, ?> inventoryTracker = this.tracker.get(inventory.getInventory());
         if (inventoryTracker == null || inventoryTracker.getInventory() != inventory)
             return false;
-        if (!dialogs.isShowing(player, inventory))
+        if (!dialogs.isShowing(player, inventory)) {
             dialogs.show(player, inventoryTracker);
+        }
         return true;
     }
 

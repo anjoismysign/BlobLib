@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the branch each repo in bloblib-memory/maintained repos.md is checked out on.
+"""Print the branch each repo in bloblib-memory/maintained-repos.md is checked out on.
 
 Read-only: it runs nothing but `git rev-parse` and friends, touches no working tree and
 talks to no remote (so it is instant, and honest about being a snapshot of what is on
@@ -32,7 +32,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained repos.md"
+DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained-repos.md"
 
 
 @dataclass

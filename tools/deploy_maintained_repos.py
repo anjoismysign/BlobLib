@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run `mvn deploy` on every repo listed in bloblib-memory/maintained repos.md.
+"""Run `mvn deploy` on every repo listed in bloblib-memory/maintained-repos.md.
 
 Publishing goes to GitHub Packages, so each repo's root pom must carry a
 <distributionManagement> repository whose id matches a <server> in ~/.m2/settings.xml
@@ -48,7 +48,7 @@ POM = "pom.xml"
 MAVEN_NS = "{http://maven.apache.org/POM/4.0.0}"
 SETTINGS_NS = "{http://maven.apache.org/SETTINGS/1.0.0}"
 
-DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained repos.md"
+DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained-repos.md"
 SETTINGS = Path.home() / ".m2" / "settings.xml"
 
 

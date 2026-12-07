@@ -25,12 +25,12 @@ public class BlobInventory extends SharableInventory<InventoryButton> {
     }
 
     @NotNull
-    public static BlobInventory ofKeyOrThrow(@NotNull String key,
+    public static BlobInventory ofKeyOrThrow(@NotNull String identifier,
                                              @Nullable String locale) {
         locale = locale == null ? "en_us" : locale;
         InventoryBuilderCarrier<InventoryButton> carrier = BlobLibInventoryAPI.getInstance()
-                .getInventoryBuilderCarrier(key, locale);
-        Objects.requireNonNull(carrier, "'" + key + "' doesn't point to a BlobInventory");
+                .getInventoryBuilderCarrier(identifier, locale);
+        Objects.requireNonNull(carrier, "'" + identifier + "' doesn't point to a BlobInventory");
 
         String title = Objects.requireNonNull(carrier.title(), "title cannot be null");
         BlobInventory inventory = new BlobInventory(

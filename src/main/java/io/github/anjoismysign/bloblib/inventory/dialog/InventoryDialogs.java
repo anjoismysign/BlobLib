@@ -41,9 +41,13 @@ import java.util.logging.Level;
  *     <li>After a click, the dialog is shown again, with whatever the handlers changed,
  *     unless they opened an inventory, showed another BlobLib dialog (such as a
  *     {@link DialogSelector}) or closed the player's inventory.</li>
- *     <li>The close events run once the dialog is left: through its exit button or Escape,
- *     by opening an inventory or another BlobLib dialog, or by quitting.</li>
+ *     <li>The close events run once the dialog is left: by opening an inventory or another
+ *     BlobLib dialog, by closing a Bedrock form, or by quitting. A Java client closing the dialog
+ *     with Escape doesn't tell the server, so its close events wait for one of those.</li>
  * </ul>
+ * There is no close button: an inventory that needs one adds it, and its handler, through its
+ * {@link InventoryDataRegistry}, as with any other button.
+ * <p>
  * Only buttons that cancel the interaction and do something (have actions, a click event
  * registered for them, or a meta) are shown: the rest are decoration, or need a real inventory.
  */
@@ -97,8 +101,9 @@ public final class InventoryDialogs implements Listener {
         Objects.requireNonNull(tracker, "'tracker' cannot be null");
         Session session = new Session(tracker);
         @Nullable Session previous = sessions.put(player.getUniqueId(), session);
-        if (previous != null)
+        if (previous != null) {
             end(player, previous);
+        }
         Bukkit.getScheduler().runTask(plugin, () -> render(player, session));
     }
 
@@ -109,8 +114,9 @@ public final class InventoryDialogs implements Listener {
      */
     public void refresh(@NotNull Player player) {
         @Nullable Session session = sessions.get(player.getUniqueId());
-        if (session == null || session.awaitingClick)
+        if (session == null || session.awaitingClick) {
             return;
+        }
         render(player, session);
     }
 
@@ -137,8 +143,9 @@ public final class InventoryDialogs implements Listener {
     }
 
     private void render(@NotNull Player player, @NotNull Session session) {
-        if (!player.isConnected() || !isCurrent(player, session))
+        if (!player.isConnected() || !isCurrent(player, session)) {
             return;
+        }
         SharableInventory<?> inventory = session.tracker.getInventory();
         InventoryDataRegistry<?> registry = session.tracker.getRegistry();
         DialogMenu menu = DialogMenu.ofLegacyTitle(inventory.getTitle(), inventory.getDialogColumns());
@@ -152,19 +159,20 @@ public final class InventoryDialogs implements Listener {
                         return;
                     menu.add(DialogMenu.Entry.ofItem(itemStack, () -> click(player, session, key)));
                 });
-        menu.exit(Component.translatable("gui.done", "Done"), () -> {
-            if (isCurrent(player, session))
+        menu.onDismiss(() -> {
+            if (isCurrent(player, session)) {
                 sessions.remove(player.getUniqueId());
+            }
             end(player, session);
         });
         if (menu.isEmpty()) {
             // Forms are the default for Bedrock players, so many inventories get here: warn once each.
-            if (warnedEmpty.add(inventory.getKey()))
+            if (warnedEmpty.add(inventory.getKey())) {
                 plugin.getLogger().warning("'" + inventory.getKey() + "' has no button a dialog or form can show "
                         + "(one that cancels the interaction and has actions, a click event or a meta), "
                         + "so it is opened as an inventory. Set 'Form: false' to always open it as one for Bedrock players.");
+            }
             sessions.remove(player.getUniqueId());
-            // Not through open(), which would show it as a dialog again.
             player.openInventory(inventory.getInventory());
             return;
         }
@@ -231,8 +239,9 @@ public final class InventoryDialogs implements Listener {
         // Handlers often open the next menu on the next tick: wait for them before showing this one again.
         Bukkit.getScheduler().runTask(plugin, () -> {
             session.awaitingClick = false;
-            if (!isCurrent(player, session))
+            if (!isCurrent(player, session)) {
                 return;
+            }
             if (!player.isConnected() || session.closedByClick) {
                 sessions.remove(player.getUniqueId());
                 end(player, session);

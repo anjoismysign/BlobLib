@@ -22,7 +22,8 @@ import java.util.function.Supplier;
  * the dialog counterpart of {@link io.github.anjoismysign.bloblib.inventory.BlobSelector}.
  * <p>
  * The dialog reads like the inventory it stands for: its title, and the labels of its
- * 'Return', 'Previous-Page' and 'Next-Page' buttons, come from that inventory.
+ * 'Return', 'Previous-Page', 'Next-Page' and 'Close' buttons, come from that inventory.
+ * The 'Close' button is only shown if there is something to consume when closing.
  *
  * @param <T> the type of the elements
  */
@@ -59,7 +60,8 @@ public final class DialogSelector<T> {
      * @param onSelect   what's consumed when an element is selected
      * @param display    the item that shows an element, if null the element's toString() is shown
      * @param onReturn   what's consumed when the player returns, if null there's no return button
-     * @param onClose    what's consumed when the player leaves the dialog without selecting
+     * @param onClose    what's consumed when the player leaves the dialog without selecting,
+     *                   if null there's no close button
      * @param clickSound the sound played when an element is selected, if null 'Builder.Button-Click'
      * @param <T>        the type of the elements
      */
@@ -94,8 +96,9 @@ public final class DialogSelector<T> {
     }
 
     private void show(int page) {
-        if (!player.isConnected())
+        if (!player.isConnected()) {
             return;
+        }
         List<T> list = new ArrayList<>(elements.get());
         int totalPages = Math.max(1, (int) Math.ceil(list.size() / (double) ELEMENTS_PER_PAGE));
         int current = Math.clamp(page, 1, totalPages);
@@ -106,22 +109,31 @@ public final class DialogSelector<T> {
         for (T element : list.subList(start, end)) {
             menu.add(entry(element));
         }
-        if (current > 1)
+        if (current > 1) {
             menu.add(new DialogMenu.Entry(
                     DialogMenu.buttonLabel(inventory, "Previous-Page", Component.translatable("spectatorMenu.previous_page", "Previous Page")),
                     null,
                     () -> show(current - 1)));
-        if (current < totalPages)
+        }
+        if (current < totalPages) {
             menu.add(new DialogMenu.Entry(
                     DialogMenu.buttonLabel(inventory, "Next-Page", Component.translatable("spectatorMenu.next_page", "Next Page")),
                     null,
                     () -> show(current + 1)));
-        if (onReturn != null)
+        }
+        if (onReturn != null) {
             menu.add(new DialogMenu.Entry(
                     DialogMenu.buttonLabel(inventory, "Return", Component.translatable("gui.back", "Back")),
                     null,
                     () -> onReturn.accept(player)));
-        menu.exit(Component.translatable("gui.cancel", "Cancel"), onClose == null ? null : () -> onClose.accept(player));
+        }
+        if (onClose != null) {
+            menu.add(new DialogMenu.Entry(
+                    DialogMenu.buttonLabel(inventory, "Close", Component.translatable("gui.cancel", "Cancel")),
+                    null,
+                    () -> onClose.accept(player)));
+        }
+        menu.onDismiss(onClose == null ? null : () -> onClose.accept(player));
         menu.show(player);
     }
 

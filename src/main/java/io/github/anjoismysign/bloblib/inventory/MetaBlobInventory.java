@@ -1,6 +1,7 @@
 package io.github.anjoismysign.bloblib.inventory;
 
 import io.github.anjoismysign.anjo.entities.Result;
+import io.github.anjoismysign.bloblib.api.BlobLibInventoryAPI;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -12,6 +13,28 @@ public class MetaBlobInventory extends SharableInventory<MetaInventoryButton> {
     public static MetaBlobInventory fromInventoryBuilderCarrier(InventoryBuilderCarrier<MetaInventoryButton> carrier) {
         MetaBlobInventory inventory = new MetaBlobInventory(
                 carrier.title(),
+                carrier.size(),
+                carrier.buttonManager().copy(),
+                carrier.type(),
+                carrier.reference(),
+                carrier.locale(),
+                carrier.path());
+        inventory.setDialog(carrier.dialog(), carrier.dialogColumns());
+        inventory.setForm(carrier.form());
+        return inventory;
+    }
+
+    @NotNull
+    public static MetaBlobInventory ofKeyOrThrow(@NotNull String identifier,
+                                                 @Nullable String locale) {
+        locale = locale == null ? "en_us" : locale;
+        InventoryBuilderCarrier<MetaInventoryButton> carrier = BlobLibInventoryAPI.getInstance()
+                .getMetaInventoryBuilderCarrier(identifier, locale);
+        Objects.requireNonNull(carrier, "'" + identifier + "' doesn't point to a BlobInventory");
+
+        String title = Objects.requireNonNull(carrier.title(), "title cannot be null");
+        MetaBlobInventory inventory = new MetaBlobInventory(
+                title,
                 carrier.size(),
                 carrier.buttonManager().copy(),
                 carrier.type(),

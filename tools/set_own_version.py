@@ -38,7 +38,7 @@ import github_release_maintained_repos as shared  # noqa: E402
 from set_bloblib_version import make_branch  # noqa: E402
 
 MAVEN_NS = "{http://maven.apache.org/POM/4.0.0}"
-DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained repos.md"
+DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained-repos.md"
 
 VERSION_RE = re.compile(r"(<version>)(\s*)(.*?)(\s*)(</version>)", re.DOTALL)
 PARENT_RE = re.compile(r"<parent>(?:(?!</parent>).)*?</parent>", re.DOTALL)

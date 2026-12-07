@@ -4,7 +4,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.util.FormBuilder;
 import org.geysermc.floodgate.api.FloodgateApi;
-import org.geysermc.geyser.api.GeyserApi;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -20,7 +19,6 @@ import java.util.UUID;
  */
 public final class BedrockForms {
     private static final String FLOODGATE = "floodgate";
-    private static final String GEYSER = "Geyser-Spigot";
 
     private BedrockForms() {
     }
@@ -32,9 +30,7 @@ public final class BedrockForms {
     public static boolean isBedrockPlayer(@NotNull Player player) {
         Objects.requireNonNull(player, "'player' cannot be null");
         UUID uuid = player.getUniqueId();
-        if (isEnabled(FLOODGATE) && Floodgate.isBedrockPlayer(uuid))
-            return true;
-        return isEnabled(GEYSER) && Geyser.isBedrockPlayer(uuid);
+        return isEnabled(FLOODGATE) && Floodgate.isBedrockPlayer(uuid);
     }
 
     /**
@@ -49,10 +45,9 @@ public final class BedrockForms {
         Objects.requireNonNull(player, "'player' cannot be null");
         Objects.requireNonNull(builder, "'builder' cannot be null");
         UUID uuid = player.getUniqueId();
-        if (isEnabled(FLOODGATE) && Floodgate.isBedrockPlayer(uuid))
+        if (isEnabled(FLOODGATE) && Floodgate.isBedrockPlayer(uuid)) {
             return Floodgate.send(uuid, builder);
-        if (isEnabled(GEYSER) && Geyser.isBedrockPlayer(uuid))
-            return Geyser.send(uuid, builder);
+        }
         return false;
     }
 
@@ -67,18 +62,6 @@ public final class BedrockForms {
 
         private static boolean send(@NotNull UUID uuid, @NotNull FormBuilder<?, ?, ?> builder) {
             return FloodgateApi.getInstance().sendForm(uuid, builder);
-        }
-    }
-
-    private static final class Geyser {
-        private static boolean isBedrockPlayer(@NotNull UUID uuid) {
-            GeyserApi api = GeyserApi.api();
-            return api != null && api.isBedrockPlayer(uuid);
-        }
-
-        private static boolean send(@NotNull UUID uuid, @NotNull FormBuilder<?, ?, ?> builder) {
-            GeyserApi api = GeyserApi.api();
-            return api != null && api.sendForm(uuid, builder);
         }
     }
 }

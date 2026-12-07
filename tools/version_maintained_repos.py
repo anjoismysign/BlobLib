@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import github_release_maintained_repos as shared  # noqa: E402
 
-DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained repos.md"
+DEFAULT_LIST = Path(__file__).resolve().parent.parent / "bloblib-memory" / "maintained-repos.md"
 BLOBLIB = Path(__file__).resolve().parent.parent
 
 
@@ -96,7 +96,7 @@ def main() -> int:
     parser.add_argument("--released", action="store_true",
                         help="also show each repo's latest published release (needs gh)")
     parser.add_argument("--no-bloblib", action="store_true",
-                        help="list only the maintained repos, leaving BlobLib out")
+                        help="list only the maintained-repos, leaving BlobLib out")
     args = parser.parse_args()
 
     if args.released and shutil.which("gh") is None:

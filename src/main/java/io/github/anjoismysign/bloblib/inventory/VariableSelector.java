@@ -313,8 +313,9 @@ public abstract class VariableSelector<T> extends BlobInventory {
      */
     public boolean isReturnButton(int slot) {
         Set<Integer> slots = getSlots("Return");
-        if (slots == null)
+        if (slots == null) {
             return false;
+        }
         return slots.contains(slot);
     }
 
