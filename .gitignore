@@ -120,7 +120,6 @@ run/
 /.gradle/
 /bin/
 /.codegraph/
-/.claude/
 /.opencode/
 /opencode.jsonc
 /AGENTS.md
@@ -132,3 +131,4 @@ run/
 /tools/__pycache__/
 /.settings/
 /.vscode/
+/.claude/settings.json
