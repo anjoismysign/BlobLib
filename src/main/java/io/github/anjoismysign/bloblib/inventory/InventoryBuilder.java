@@ -1,9 +1,9 @@
 package io.github.anjoismysign.bloblib.inventory;
 
 import io.github.anjoismysign.bloblib.BlobLib;
+import io.github.anjoismysign.bloblib.inventory.dialog.BedrockForms;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackModder;
 import org.bukkit.Bukkit;
-import io.github.anjoismysign.bloblib.inventory.dialog.BedrockForms;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;

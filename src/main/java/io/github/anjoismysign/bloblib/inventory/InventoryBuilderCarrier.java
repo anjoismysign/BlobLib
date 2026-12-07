@@ -20,14 +20,8 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                                                  boolean dialog,
                                                                  int dialogColumns,
                                                                  boolean form) implements DataAsset, Localizable {
-    /**
-     * Columns a dialog lays its buttons out in when 'Dialog-Columns' is not set.
-     */
+    public static final boolean DEFAULT_DIALOG = false;
     public static final int DEFAULT_DIALOG_COLUMNS = 2;
-
-    /**
-     * Whether Bedrock players are shown a form when 'Form' is not set.
-     */
     public static final boolean DEFAULT_FORM = true;
 
     /**
@@ -41,27 +35,13 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                    @NotNull String reference,
                                    @NotNull String locale,
                                    @NotNull String path) {
-        this(title, size, buttonManager, type, reference, locale, path, false, DEFAULT_DIALOG_COLUMNS, DEFAULT_FORM);
-    }
-
-    /**
-     * Builds a carrier that is shown to Bedrock players as a form.
-     */
-    public InventoryBuilderCarrier(@NotNull String title,
-                                   int size,
-                                   @NotNull ButtonManager<T> buttonManager,
-                                   @Nullable String type,
-                                   @NotNull String reference,
-                                   @NotNull String locale,
-                                   @NotNull String path,
-                                   boolean dialog,
-                                   int dialogColumns) {
-        this(title, size, buttonManager, type, reference, locale, path, dialog, dialogColumns, DEFAULT_FORM);
+        this(title, size, buttonManager, type, reference, locale, path, DEFAULT_DIALOG, DEFAULT_DIALOG_COLUMNS, DEFAULT_FORM);
     }
 
     public InventoryBuilderCarrier {
-        if (dialogColumns < 1)
+        if (dialogColumns < 1) {
             dialogColumns = DEFAULT_DIALOG_COLUMNS;
+        }
     }
 
     @Override
