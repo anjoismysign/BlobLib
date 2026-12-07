@@ -40,20 +40,17 @@ public record InventoryForm(boolean enabled,
 
     /**
      * Reads the 'Form' section of an inventory.
+     * Only fields inside the section are read: a missing section, or a 'Form' that isn't one, reads as {@link #DEFAULT}.
      *
      * @param inventorySection the inventory's section
-     * @return the form, {@link #DEFAULT} if the inventory has no 'Form'
+     * @return the form
      */
     @NotNull
     public static InventoryForm read(@NotNull ConfigurationSection inventorySection) {
         Objects.requireNonNull(inventorySection, "'inventorySection' cannot be null");
-        @Nullable ConfigurationSection section = inventorySection.getConfigurationSection(SECTION);
-        if (section == null) {
-            return DEFAULT;
-        }
-        @Nullable String title = section.getString(TITLE, null);
-        @Nullable String content = section.getString(CONTENT, null);
-        return new InventoryForm(section.getBoolean(ENABLED, DEFAULT_ENABLED),
+        @Nullable String title = inventorySection.getString(SECTION + "." + TITLE, null);
+        @Nullable String content = inventorySection.getString(SECTION + "." + CONTENT, null);
+        return new InventoryForm(inventorySection.getBoolean(SECTION + "." + ENABLED, DEFAULT_ENABLED),
                 title == null ? null : TextColor.PARSE(title),
                 content == null ? null : TextColor.PARSE(content));
     }
