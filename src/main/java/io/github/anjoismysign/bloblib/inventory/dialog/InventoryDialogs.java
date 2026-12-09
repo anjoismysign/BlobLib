@@ -8,7 +8,6 @@ import io.github.anjoismysign.bloblib.inventory.InventoryDataRegistry;
 import io.github.anjoismysign.bloblib.inventory.InventoryTracker;
 import io.github.anjoismysign.bloblib.inventory.MetaInventoryButton;
 import io.github.anjoismysign.bloblib.inventory.SharableInventory;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

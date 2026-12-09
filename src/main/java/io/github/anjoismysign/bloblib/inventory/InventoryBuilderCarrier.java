@@ -22,10 +22,6 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
                                                                  @NotNull InventoryForm form) implements DataAsset, Localizable {
     public static final boolean DEFAULT_DIALOG = false;
     public static final int DEFAULT_DIALOG_COLUMNS = 2;
-    /**
-     * Whether Bedrock players are shown a form when 'Form.Enabled' is not set.
-     */
-    public static final boolean DEFAULT_FORM = InventoryForm.DEFAULT_ENABLED;
 
     /**
      * Builds a carrier that is shown to Java players as an inventory, as every carrier was before dialogs,
@@ -140,26 +136,16 @@ public record InventoryBuilderCarrier<T extends InventoryButton>(@NotNull String
      *   Columns: 4
      * </pre>
      * Anything else, a missing section included, keeps the inventory.
-     * The former 'Dialog: true' is still read.
      */
     private static boolean isDialog(@NotNull ConfigurationSection configurationSection) {
-        @Nullable ConfigurationSection dialog = configurationSection.getConfigurationSection("Dialog");
-        if (dialog != null) {
-            return dialog.getBoolean("Enabled", DEFAULT_DIALOG);
-        }
-        return configurationSection.getBoolean("Dialog", DEFAULT_DIALOG);
+        return configurationSection.getBoolean("Dialog.Enabled", DEFAULT_DIALOG);
     }
 
     /**
      * The columns a dialog lays its buttons out in, through 'Dialog.Columns'.
-     * The former 'Dialog-Columns' is still read.
      */
     private static int dialogColumns(@NotNull ConfigurationSection configurationSection) {
-        @Nullable ConfigurationSection dialog = configurationSection.getConfigurationSection("Dialog");
-        if (dialog != null) {
-            return dialog.getInt("Columns", DEFAULT_DIALOG_COLUMNS);
-        }
-        return configurationSection.getInt("Dialog-Columns", DEFAULT_DIALOG_COLUMNS);
+        return configurationSection.getInt("Dialog.Columns", DEFAULT_DIALOG_COLUMNS);
     }
 
 }
