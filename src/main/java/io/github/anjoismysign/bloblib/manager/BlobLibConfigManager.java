@@ -43,6 +43,7 @@ public class BlobLibConfigManager {
     private boolean centralizeAssets;
     private boolean cacheAssets;
     private String resourcePackNamespace;
+    private boolean mergeBetterModelPack;
     private TranslatableRarities rarities;
 
     private static final Path CONFIG_PATH = BlobLib.getInstance().getDataFolder().toPath().resolve("config.yml");
@@ -63,6 +64,7 @@ public class BlobLibConfigManager {
         centralizeAssets = settingsSection.getBoolean("Centralize-Assets", false);
         cacheAssets = settingsSection.getBoolean("Cache-Assets", true);
         resourcePackNamespace = settingsSection.getString("Resource-Pack-Namespace", "bloblib");
+        mergeBetterModelPack = settingsSection.getBoolean("Merge-BetterModel-Pack", true);
         if (!resourcePackNamespace.matches("[a-z0-9_.\\-]+") || resourcePackNamespace.equals("minecraft")) {
             logger.severe("'Settings.Resource-Pack-Namespace' must be lowercase letters, digits, '_', '-' or '.', " +
                     "and cannot be 'minecraft'. Using 'bloblib' instead \nAt: " + CONFIG_PATH);
@@ -163,6 +165,16 @@ public class BlobLibConfigManager {
      */
     public String getResourcePackNamespace() {
         return resourcePackNamespace;
+    }
+
+    /**
+     * Whether the resource pack BetterModel generates, if it is enabled, is merged
+     * into the one BlobLib generates.
+     *
+     * @return 'Settings.Merge-BetterModel-Pack', true by default
+     */
+    public boolean isMergeBetterModelPack() {
+        return mergeBetterModelPack;
     }
 
     public TranslatableRarities getRarities() {

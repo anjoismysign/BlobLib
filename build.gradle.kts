@@ -99,6 +99,9 @@ dependencies {
     compileOnly("com.cjcrafter:weaponmechanics:4.2.5")
     compileOnly("com.cjcrafter:mechanicscore:4.2.5")
     compileOnly("com.github.SkriptLang:Skript:2.12.2")
+    // Only to merge its resource pack, from mavenLocal
+    compileOnly("io.github.toxicity188:bettermodel-api:3.8.0") { isTransitive = false }
+    compileOnly("io.github.toxicity188:bettermodel-bukkit-api:3.8.0") { isTransitive = false }
     // Only for their forms: everything else they bring (an older Gson among it) comes from Paper
     compileOnly("org.geysermc.geyser:api:2.12.1-SNAPSHOT") { isTransitive = false }
     compileOnly("org.geysermc.api:base-api:1.0.3") { isTransitive = false }

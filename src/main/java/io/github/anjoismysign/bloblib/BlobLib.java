@@ -40,6 +40,7 @@ import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
 import io.github.anjoismysign.bloblib.psa.BukkitPSA;
 import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
+import io.github.anjoismysign.bloblib.resourcepack.BetterModelSupport;
 import io.github.anjoismysign.bloblib.resourcepack.ResourcePackGenerator;
 import io.github.anjoismysign.bloblib.storage.cache.AssetCache;
 import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
@@ -101,7 +102,7 @@ public class BlobLib extends JavaPlugin {
     private UniqueAPI uniqueAPI;
     private FluidPressureAPI fluidPressureAPI;
     private ProjectileDamageAPI projectileDamageAPI;
-    private boolean loaded;
+    private volatile boolean loaded;
 
     /**
      * Will retrieve the instance of the plugin
@@ -214,6 +215,7 @@ public class BlobLib extends JavaPlugin {
         //Load reloadable managers
         reload();
         BlobLibCommand.INSTANCE.initialize();
+        BetterModelSupport.INSTANCE.load(this);
 
         Bukkit.getScheduler().runTask(this, () -> {
             TranslatablePH.getInstance(this);
@@ -299,6 +301,13 @@ public class BlobLib extends JavaPlugin {
             getLogger().info("Generated the resource pack with " + result.models() + " item model(s) and " +
                     result.equipment() + " equipment asset(s) at " + result.zip() + " (SHA-1 " + result.sha1() + ")");
         });
+    }
+
+    /**
+     * @return Whether the first tick after enabling, where every plugin has loaded its assets, has run.
+     */
+    public boolean isLoaded() {
+        return loaded;
     }
 
     public BlobLibAPI getAPI() {

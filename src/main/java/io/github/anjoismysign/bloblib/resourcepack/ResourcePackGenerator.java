@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.anjoismysign.bloblib.BlobLib;
+import io.github.anjoismysign.bloblib.manager.BlobLibConfigManager;
 import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.key.Key;
@@ -48,6 +49,9 @@ import java.util.zip.ZipOutputStream;
  * the key of every TranslatableItem, falling back to the vanilla item, so players
  * without the resource pack still see the vanilla item. Equipment has no such
  * fallback in the client: players without the resource pack see no equipment layer.
+ * <p>
+ * If BetterModel is enabled, the resource pack it generates is merged in too
+ * (see {@link BetterModelSupport}).
  */
 public enum ResourcePackGenerator {
     INSTANCE;
@@ -142,12 +146,15 @@ public enum ResourcePackGenerator {
             logger.warning("These equipment folders have no TranslatableItem with the same key: " +
                     String.join(", ", unmatchedEquipment));
 
+        @Nullable ExternalPack external = BlobLibConfigManager.getInstance().isMergeBetterModelPack()
+                ? BetterModelSupport.INSTANCE.pack()
+                : null;
         Path packDirectory = PackIndex.INSTANCE.directory();
         Path output = outputDirectory();
         executor.execute(() -> {
             Result result;
             try {
-                result = write(packDirectory, output, items, snapshot, logger, VanillaAssets::ensure);
+                result = write(packDirectory, output, items, snapshot, external, logger, VanillaAssets::ensure);
             } catch (IOException | RuntimeException exception) {
                 logger.severe("Could not generate the resource pack: " + exception);
                 result = new Result(null, null, 0, 0, true);
@@ -163,25 +170,33 @@ public enum ResourcePackGenerator {
                         @NotNull Path output,
                         @NotNull List<MappedItem> items,
                         @NotNull PackIndex.Snapshot snapshot,
+                        @Nullable ExternalPack external,
                         @NotNull Logger logger,
                         @NotNull Supplier<@Nullable Path> vanillaAssets) throws IOException {
         Path extra = packDirectory.resolve("extra");
         Path textures = packDirectory.resolve("textures");
         Path packPng = packDirectory.resolve("pack.png");
         boolean hasExtra = !files(extra).isEmpty();
-        if (items.isEmpty() && snapshot.equipment().isEmpty() && !hasExtra)
+        boolean hasExternal = external != null && !external.files().isEmpty();
+        if (items.isEmpty() && snapshot.equipment().isEmpty() && !hasExtra && !hasExternal)
             return new Result(null, null, 0, 0, false);
 
         @Nullable Path vanilla = items.isEmpty() ? null : vanillaAssets.get();
         Map<String, byte[]> entries = new TreeMap<>();
         String namespace = snapshot.namespace();
 
-        // extra files go first, so generated files replace them
+        // extra files go first, then other plugins' packs, so generated files replace them
         for (Path file : files(extra))
             entries.put(zipPath(extra, file), Files.readAllBytes(file));
+        if (hasExternal) {
+            external.files().forEach((path, bytes) -> {
+                if (entries.put(path, bytes) != null)
+                    logger.warning("'" + path + "' in plugins/BlobLib/pack/extra is replaced by the one " + external.name() + " generates");
+            });
+        }
         if (Files.isRegularFile(packPng))
             entries.put("pack.png", Files.readAllBytes(packPng));
-        put(entries, "pack.mcmeta", packMcmeta(vanilla, logger), logger);
+        put(entries, "pack.mcmeta", packMcmeta(vanilla, external, logger), logger);
 
         for (Path file : files(textures)) {
             String path = zipPath(textures, file);
@@ -320,6 +335,7 @@ public enum ResourcePackGenerator {
 
     @NotNull
     private static byte[] packMcmeta(@Nullable Path vanilla,
+                                     @Nullable ExternalPack external,
                                      @NotNull Logger logger) {
         @Nullable VanillaAssets.PackFormat format = VanillaAssets.packFormat(vanilla);
         if (format == null) {
@@ -336,6 +352,9 @@ public enum ResourcePackGenerator {
         pack.add("max_format", maxFormat);
         JsonObject root = new JsonObject();
         root.add("pack", pack);
+        // overlay directories of other plugins' packs only apply if pack.mcmeta lists them
+        if (external != null && external.overlays() != null)
+            root.add("overlays", external.overlays().deepCopy());
         return json(root);
     }
 
@@ -344,7 +363,7 @@ public enum ResourcePackGenerator {
                             byte @NotNull [] bytes,
                             @NotNull Logger logger) {
         if (entries.put(path, bytes) != null)
-            logger.warning("'" + path + "' in plugins/BlobLib/pack/extra is replaced by the one BlobLib generates");
+            logger.warning("'" + path + "', from plugins/BlobLib/pack/extra or another plugin's resource pack, is replaced by the one BlobLib generates");
     }
 
     private static byte @NotNull [] json(@NotNull JsonObject object) {

@@ -15,6 +15,12 @@ Settings:
   # its item models, textures and equipment in. Lowercase letters, digits, '_', '-'
   # and '.' only, and it cannot be 'minecraft'.
   Resource-Pack-Namespace: bloblib
+  # If true and BetterModel is installed, the resource pack BetterModel generates is
+  # merged into plugins/BlobLib/generated/resourcepack.zip, regenerated each time
+  # BetterModel reloads, so only BlobLib's resource pack needs to be sent to players.
+  # BlobLib reads BetterModel's pack from memory: BetterModel's 'pack-type' can be
+  # set to 'none' so it does not write its own copy.
+  Merge-BetterModel-Pack: true
 Listeners:
   TinyListeners:
     Display-Unriding: false
