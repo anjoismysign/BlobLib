@@ -12,7 +12,6 @@ loadbefore:
   - WorldGuard
   - WeaponMechanics
   - ItemsAdder
-softdepend:
   - BetterModel
 authors: [ anjoismysign ]
 commands:
