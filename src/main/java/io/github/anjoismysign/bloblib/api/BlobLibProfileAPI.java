@@ -1,8 +1,10 @@
 package io.github.anjoismysign.bloblib.api;
 
 import io.github.anjoismysign.bloblib.BlobLib;
+import io.github.anjoismysign.bloblib.vault.VaultManager;
 import io.github.anjoismysign.bloblib.vault.profile.ElasticProfile;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class BlobLibProfileAPI {
 
@@ -24,10 +26,14 @@ public class BlobLibProfileAPI {
      * is absent ({@link ElasticProfile#isAbsent()} returns true).
      *
      * @return the ElasticProfile that has been detected.
+     * @throws IllegalStateException if Vault is not installed, since profiles are Vault's
      */
     @NotNull
     public ElasticProfile getProvider() {
-        return BlobLib.getInstance().getVaultManager().getElasticProfile();
+        @Nullable VaultManager vaultManager = BlobLib.getInstance().getVaultManager();
+        if (vaultManager == null)
+            throw new IllegalStateException("Profiles need Vault (with VaultAPI2) installed");
+        return vaultManager.getElasticProfile();
     }
 
 }

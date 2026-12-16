@@ -1,7 +1,12 @@
 package io.github.anjoismysign.bloblib.api;
 
 import io.github.anjoismysign.bloblib.BlobLib;
+import io.github.anjoismysign.bloblib.vault.VaultManager;
+import io.github.anjoismysign.bloblib.vault.permissions.AbsentPerms;
+import io.github.anjoismysign.bloblib.vault.permissions.VaultPermissionsWorker;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class BlobLibPermissionAPI {
     private static BlobLibPermissionAPI instance;
@@ -34,7 +39,7 @@ public class BlobLibPermissionAPI {
      * @return true if the permission was added, false if the player already had the permission
      */
     public boolean addPermission(Player player, String permission) {
-        return plugin.getVaultManager().getVaultPermissionsWorker().addPermission(player, permission);
+        return worker().addPermission(player, permission);
     }
 
     /**
@@ -47,7 +52,7 @@ public class BlobLibPermissionAPI {
      * @return true if the permission was removed, false if the player did not have the permission
      */
     public boolean removePermission(Player player, String permission) {
-        return plugin.getVaultManager().getVaultPermissionsWorker().removePermission(player, permission);
+        return worker().removePermission(player, permission);
     }
 
     /**
@@ -61,7 +66,7 @@ public class BlobLibPermissionAPI {
      * @return true if the permission was added, false if the player already had the permission
      */
     public boolean addPermission(Player player, String permission, String world) {
-        return plugin.getVaultManager().getVaultPermissionsWorker().addPermission(player, permission, world);
+        return worker().addPermission(player, permission, world);
     }
 
     /**
@@ -77,7 +82,7 @@ public class BlobLibPermissionAPI {
      * @return true if the permission was removed, false if the player did not have the permission
      */
     public boolean removePermission(Player player, String permission, String world) {
-        return plugin.getVaultManager().getVaultPermissionsWorker().removePermission(player, permission, world);
+        return worker().removePermission(player, permission, world);
     }
 
     /**
@@ -89,7 +94,7 @@ public class BlobLibPermissionAPI {
      * @return true if the permission was added, false if the player already had the permission
      */
     public boolean addGlobalPermission(Player player, String permission) {
-        return plugin.getVaultManager().getVaultPermissionsWorker().addGlobalPermission(player, permission);
+        return worker().addGlobalPermission(player, permission);
     }
 
     /**
@@ -101,6 +106,15 @@ public class BlobLibPermissionAPI {
      * @return true if the permission was removed, false if the player did not have the permission
      */
     public boolean removeGlobalPermission(Player player, String permission) {
-        return plugin.getVaultManager().getVaultPermissionsWorker().removeGlobalPermission(player, permission);
+        return worker().removeGlobalPermission(player, permission);
+    }
+
+    /**
+     * @return Vault's permissions worker, or one that does nothing if Vault is not installed
+     */
+    @NotNull
+    private VaultPermissionsWorker worker() {
+        @Nullable VaultManager vaultManager = plugin.getVaultManager();
+        return vaultManager == null ? new AbsentPerms() : vaultManager.getVaultPermissionsWorker();
     }
 }

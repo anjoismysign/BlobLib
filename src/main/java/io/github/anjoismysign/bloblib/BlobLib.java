@@ -71,6 +71,7 @@ public class BlobLib extends JavaPlugin {
     private SerializationLib serializationLib;
     private BlobLibUpdater bloblibupdater;
     private BlobLibAPI api;
+    @Nullable
     private VaultManager vaultManager;
     private EngineHubManager engineHubManager;
     private DisguiseManager disguiseManager;
@@ -117,8 +118,9 @@ public class BlobLib extends JavaPlugin {
     /**
      * Will retrieve the VaultManager
      *
-     * @return The VaultManager
+     * @return The VaultManager, or null if Vault is not installed
      */
+    @Nullable
     public static VaultManager vaultManager() {
         return getInstance().getVaultManager();
     }
@@ -203,7 +205,9 @@ public class BlobLib extends JavaPlugin {
                 DataAssetType.ACTION,
                 section -> section.isString("Type"));
         fillerManager = new FillerManager();
-        vaultManager = new VaultManager();
+        // VaultManager reaches Vault's classes, so it only exists when Vault is installed
+        if (isVaultInstalled())
+            vaultManager = new VaultManager();
         disguiseManager = new DisguiseManager();
         hologramManager = new HologramManager();
         chatManager = new ChatListenerManager();
@@ -420,10 +424,32 @@ public class BlobLib extends JavaPlugin {
     /**
      * Will retrieve the VaultManager
      *
-     * @return The VaultManager
+     * @return The VaultManager, or null if Vault is not installed
      */
+    @Nullable
     public VaultManager getVaultManager() {
         return vaultManager;
+    }
+
+    /**
+     * Whether Vault is installed with the VaultAPI2 classes BlobLib uses
+     * (MultiEconomy, IdentityEconomy and Profile).
+     * BlobLib doesn't ship Vault's classes, so none of them can be touched otherwise.
+     *
+     * @return true if Vault is installed and provides VaultAPI2
+     */
+    private boolean isVaultInstalled() {
+        if (Bukkit.getPluginManager().getPlugin("Vault") == null)
+            return false;
+        try {
+            Class.forName("net.milkbowl.vault.economy.MultiEconomy");
+            Class.forName("net.milkbowl.vault.economy.IdentityEconomy");
+            Class.forName("net.milkbowl.vault.profile.Profile");
+            return true;
+        } catch (ClassNotFoundException exception) {
+            getLogger().warning("Vault is installed but doesn't provide VaultAPI2, disabling economy, permissions and profile features");
+            return false;
+        }
     }
 
     /**

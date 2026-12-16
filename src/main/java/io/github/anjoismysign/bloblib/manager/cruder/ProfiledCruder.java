@@ -2,6 +2,7 @@ package io.github.anjoismysign.bloblib.manager.cruder;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.api.BlobLibProfileAPI;
 import io.github.anjoismysign.bloblib.domain.PlayerDecorator;
 import io.github.anjoismysign.bloblib.profile.ProfileView;
@@ -37,6 +38,9 @@ public abstract class ProfiledCruder<T extends Crudable> implements Listener {
     final long autoSaveIntervalJitter;
 
     public ProfiledCruder(@NotNull JavaPlugin plugin){
+        // Its listeners handle Vault's profile events, which can't be registered without Vault
+        if (BlobLib.getInstance().getVaultManager() == null)
+            throw new IllegalStateException(plugin.getName() + " stores data per profile, which needs Vault (with VaultAPI2) installed");
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(this, plugin);
         autoSaveIntervalJitter = Math.abs(plugin.getName().hashCode() % 200L);

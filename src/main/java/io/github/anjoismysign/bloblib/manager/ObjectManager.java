@@ -1,6 +1,5 @@
 package io.github.anjoismysign.bloblib.manager;
 
-import io.github.anjoismysign.anjo.entities.Result;
 import io.github.anjoismysign.bloblib.domain.BlobObject;
 import io.github.anjoismysign.bloblib.domain.RunnableReloadable;
 import io.github.anjoismysign.bloblib.inventory.BlobEditor;
@@ -169,12 +168,10 @@ public abstract class ObjectManager<T extends BlobObject> extends Manager
      * through the provided String 'key'.
      *
      * @param key The key/fileName of the object
-     * @return A valid Result object containing the object if found.
-     * Invalid otherwise. Be sure to check if the Result is valid
-     * through Result#isValid()
+     * @return The object, or empty if not found.
      */
-    public Result<T> searchObject(String key) {
-        return Result.ofNullable(objects.get(key));
+    public Optional<T> searchObject(String key) {
+        return Optional.ofNullable(objects.get(key));
     }
 
     /**

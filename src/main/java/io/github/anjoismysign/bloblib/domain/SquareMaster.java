@@ -1,6 +1,5 @@
 package io.github.anjoismysign.bloblib.domain;
 
-import io.github.anjoismysign.anjo.entities.Tuple2;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2d;
@@ -10,6 +9,16 @@ import java.util.Map;
 import java.util.Set;
 
 public class SquareMaster<T> {
+    /**
+     * A component of the master together with the real index it is stored at.
+     *
+     * @param realIndex the real index of the component
+     * @param component the component
+     * @param <T>       the type of the component
+     */
+    public record IndexedComponent<T>(int realIndex, @NotNull T component) {
+    }
+
     private final Map<Integer, T> components;
     private final Map<Integer, Integer> indexes;
     private double width, height;
@@ -89,17 +98,17 @@ public class SquareMaster<T> {
      * Gets the component at the specified index
      *
      * @param index - the index
-     * @return the component
+     * @return the component and its real index, or null if there is none at the index
      */
     @Nullable
-    public Tuple2<Integer, T> getComponent(int index) {
+    public IndexedComponent<T> getComponent(int index) {
         Integer real = indexes.get(index);
         if (real == null)
             return null;
         T component = components.get(real);
         if (component == null)
             return null;
-        return new Tuple2<>(real, component);
+        return new IndexedComponent<>(real, component);
     }
 
     /**

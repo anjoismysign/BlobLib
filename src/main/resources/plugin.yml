@@ -5,7 +5,6 @@ api-version: 26.3
 load: STARTUP
 loadbefore:
   - Skript
-  - Vault
   - LibsDisguises
   - ProtocolLib
   - WorldEdit
@@ -14,6 +13,8 @@ loadbefore:
   - ItemsAdder
   - BetterModel
   - LibreArmors
+softdepend:
+  - Vault
 authors: [ anjoismysign ]
 commands:
   bloblib:
@@ -31,3 +32,5 @@ libraries:
   - net.lingala.zip4j:zip4j:2.11.5
   - org.apache.commons:commons-lang3:3.17.0
   - io.github.classgraph:classgraph:4.8.157
+  # psa-sql's connection pool
+  - com.zaxxer:HikariCP:5.0.1

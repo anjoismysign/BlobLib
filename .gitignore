@@ -20,6 +20,7 @@ out/
 
 # Package Files #
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.war
 *.nar
 *.ear
@@ -114,10 +115,7 @@ buildNumber.properties
 run/
 /.vscode/
 /.gradle/
-/build/tmp/shadowJar/MANIFEST.MF
 /build/
-/.gradle/
-/.gradle/
 /bin/
 /.codegraph/
 /.opencode/
@@ -125,11 +123,9 @@ run/
 /AGENTS.md
 /.classpath
 /.project
-/.settings/org.eclipse.buildship.core.prefs
 /.mcp.json
 /bloblib-memory/
 /tools/__pycache__/
 /.settings/
-/.vscode/
 /.claude/
 /skill-update/

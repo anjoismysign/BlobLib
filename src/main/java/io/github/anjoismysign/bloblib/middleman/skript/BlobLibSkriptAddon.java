@@ -12,6 +12,9 @@ public class BlobLibSkriptAddon {
     public BlobLibSkriptAddon(){
         try {
             this.skriptAddon = Skript.registerAddon(BlobLib.getInstance());
+            // The economy syntax reaches Vault's classes
+            if (BlobLib.getInstance().getVaultManager() == null)
+                return;
             Skript.registerEffect(ElasticEconomyDepositEffect.class,
                     "deposit %number% to %offlineplayer% in implementation %string% in world %string%");
             Skript.registerEffect(ElasticEconomyWithdrawEffect.class,

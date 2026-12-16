@@ -1,11 +1,11 @@
 package io.github.anjoismysign.bloblib.inventory;
 
-import io.github.anjoismysign.anjo.entities.Result;
 import io.github.anjoismysign.bloblib.api.BlobLibInventoryAPI;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
+import java.util.Optional;
 
 public class MetaBlobInventory extends SharableInventory<MetaInventoryButton> {
     private final String type;
@@ -80,18 +80,18 @@ public class MetaBlobInventory extends SharableInventory<MetaInventoryButton> {
     /**
      * Will filter between buttons and will check if they have a valid Meta.
      * First button from this filter to contain the provided slot will be returned
-     * as a valid Result. An invalid Result will be returned if no candidate was found.
+     * inside an Optional, which is empty if no candidate was found.
      *
      * @param slot The slot to check.
      * @return The button that has a valid Meta and contains provided slot.
      */
     @NotNull
-    public Result<MetaInventoryButton> belongsToAMetaButton(int slot) {
+    public Optional<MetaInventoryButton> belongsToAMetaButton(int slot) {
         MetaInventoryButton metaInventoryButton =
                 getKeys().stream().map(this::getButton).filter(MetaInventoryButton::hasMeta)
                         .filter(button -> button.getSlots().contains(slot)).findFirst()
                         .orElse(null);
-        return Result.ofNullable(metaInventoryButton);
+        return Optional.ofNullable(metaInventoryButton);
     }
 
     @NotNull

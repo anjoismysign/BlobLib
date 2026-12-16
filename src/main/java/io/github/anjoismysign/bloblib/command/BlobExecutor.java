@@ -1,6 +1,5 @@
 package io.github.anjoismysign.bloblib.command;
 
-import io.github.anjoismysign.anjo.entities.Result;
 import io.github.anjoismysign.bloblib.api.BlobLibMessageAPI;
 import io.github.anjoismysign.skeramidcommands.server.bukkit.BukkitPermissionRegistry;
 import org.bukkit.Bukkit;
@@ -17,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -293,19 +293,18 @@ public class BlobExecutor implements CommandExecutor, TabCompleter {
      * Will attempt to retrieve a child command.
      * If the child command does not exist, because arguments
      * the child command is not the same as inputted, it
-     * will return an invalid result. Otherwise, will
-     * provide a valid result.
-     * ALWAYS CHECK IF THE RESULT IS VALID BEFORE USING IT!
+     * will return an empty Optional. Otherwise, will
+     * provide the child command.
      *
      * @param childCommand The child command to retrieve.
      * @param args         The arguments to check.
-     * @return A Result containing the child command if it exists.
+     * @return The child command, or empty if it does not match.
      */
-    public Result<BlobChildCommand> isChildCommand(String childCommand,
+    public Optional<BlobChildCommand> isChildCommand(String childCommand,
                                                    String[] args) {
         if (!args[0].equalsIgnoreCase(childCommand))
-            return Result.invalidBecauseNull();
-        return Result.valid(new BlobChildCommand(args, 0));
+            return Optional.empty();
+        return Optional.of(new BlobChildCommand(args, 0));
     }
 
     @Override

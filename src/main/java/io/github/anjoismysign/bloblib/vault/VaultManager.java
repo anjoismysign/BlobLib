@@ -21,7 +21,11 @@ import org.bukkit.event.server.ServiceRegisterEvent;
 import org.bukkit.event.server.ServiceUnregisterEvent;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicesManager;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 public class VaultManager implements Listener {
@@ -180,6 +184,33 @@ public class VaultManager implements Listener {
 
     public boolean isSingleEconomy() {
         return singleEconomy;
+    }
+
+    /**
+     * Whether a player has an amount of money.
+     *
+     * @param uniqueId       the player
+     * @param amount         the amount
+     * @param implementation the economy implementation (currency), or null for the default one
+     * @return true if the player has it, false if not or if there is no economy
+     */
+    public boolean has(@NotNull UUID uniqueId, double amount, @Nullable String implementation) {
+        if (elasticEconomy.isAbsent())
+            return false;
+        return elasticEconomy.map(Optional.ofNullable(implementation)).has(uniqueId, amount);
+    }
+
+    /**
+     * Withdraws an amount of money from a player. Does nothing if there is no economy.
+     *
+     * @param uniqueId       the player
+     * @param amount         the amount
+     * @param implementation the economy implementation (currency), or null for the default one
+     */
+    public void withdraw(@NotNull UUID uniqueId, double amount, @Nullable String implementation) {
+        if (elasticEconomy.isAbsent())
+            return;
+        elasticEconomy.map(Optional.ofNullable(implementation)).withdraw(uniqueId, amount);
     }
 
     /**

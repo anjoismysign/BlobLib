@@ -1,6 +1,5 @@
 package io.github.anjoismysign.bloblib.manager;
 
-import io.github.anjoismysign.anjo.entities.Result;
 import io.github.anjoismysign.bloblib.api.BlobLibMessageAPI;
 import io.github.anjoismysign.bloblib.api.BlobLibTranslatableAPI;
 import io.github.anjoismysign.bloblib.command.BlobChildCommand;
@@ -90,9 +89,9 @@ public class ObjectDirector<T extends BlobObject> extends Manager
                 return list;
             });
             addAdminChildCommand(data -> {
-                Result<BlobChildCommand> result = data.executor()
+                Optional<BlobChildCommand> result = data.executor()
                         .isChildCommand("add", data.args());
-                if (result.isValid()) {
+                if (result.isPresent()) {
                     return commandDirector.getExecutor().ifInstanceOfPlayer(data.sender(), player -> {
                         ObjectBuilder<T> builder = objectBuilderManager.getOrDefault(player.getUniqueId());
                         builder.openInventory();
@@ -101,18 +100,18 @@ public class ObjectDirector<T extends BlobObject> extends Manager
                 return false;
             });
             addAdminChildCommand(data -> {
-                Result<BlobChildCommand> result = data.executor()
+                Optional<BlobChildCommand> result = data.executor()
                         .isChildCommand("remove", data.args());
-                if (result.isValid()) {
+                if (result.isPresent()) {
                     return commandDirector.getExecutor().ifInstanceOfPlayer(data.sender(), this::removeObject);
                 }
                 return false;
             });
             addAdminChildCommand(data -> {
                 String[] args = data.args();
-                Result<BlobChildCommand> result = data.executor()
+                Optional<BlobChildCommand> result = data.executor()
                         .isChildCommand("edit", data.args());
-                if (result.isValid()) {
+                if (result.isPresent()) {
                     if (args.length != 2)
                         return false;
                     String input = args[1];
@@ -150,9 +149,9 @@ public class ObjectDirector<T extends BlobObject> extends Manager
      *     List&lt;BiFunction&lt;BlobExecutor, String[], Boolean&gt;&gt; childCommands =
      *     new ArrayList&lt;&gt;();
      *     childCommands.add((executor, args) -&gt; {
-     *      Result&lt;BlobChildCommand&gt; childCommand = executor.isChildCommand
+     *      Optional&lt;BlobChildCommand&gt; childCommand = executor.isChildCommand
      *      ("alwaysday", args);
-     *      if (childCommand.isValid()) {
+     *      if (childCommand.isPresent()) {
      *          return executor.ifInstanceOfPlayer(sender, player -&gt; {
      *              player.setPlayerTime(6000, false);
      *          });
@@ -183,9 +182,9 @@ public class ObjectDirector<T extends BlobObject> extends Manager
      *      *     List&lt;BiFunction&lt;BlobExecutor, String[], Boolean&gt;&gt; childCommands =
      *      *     new ArrayList&lt;&gt;();
      *      *     childCommands.add((executor, args) -&gt; {
-     *      *      Result&lt;BlobChildCommand&gt; childCommand = executor.isChildCommand
+     *      *      Optional&lt;BlobChildCommand&gt; childCommand = executor.isChildCommand
      *      *      ("demoscreen", args);
-     *      *      if (childCommand.isValid()) {
+     *      *      if (childCommand.isPresent()) {
      *      *          return executor.ifInstanceOfPlayer(sender, player -&gt; {
      *      *              player.showDemoScreen();
      *      *          });

@@ -1,8 +1,10 @@
 package io.github.anjoismysign.bloblib.api;
 
 import io.github.anjoismysign.bloblib.BlobLib;
+import io.github.anjoismysign.bloblib.vault.VaultManager;
 import io.github.anjoismysign.bloblib.vault.multieconomy.ElasticEconomy;
 import org.bukkit.Bukkit;
+import org.jetbrains.annotations.Nullable;
 
 public class BlobLibEconomyAPI {
     private static BlobLibEconomyAPI instance;
@@ -26,10 +28,16 @@ public class BlobLibEconomyAPI {
     }
 
     /**
-     * @return The ElasticEconomy
+     * @return The ElasticEconomy, or null if Vault is not installed
      */
+    @Nullable
     public ElasticEconomy getElasticEconomy() {
-        ElasticEconomy economy = plugin.getVaultManager().getElasticEconomy();
+        @Nullable VaultManager vaultManager = plugin.getVaultManager();
+        if (vaultManager == null) {
+            Bukkit.getLogger().severe("ElasticEconomy is not present because Vault is not installed");
+            return null;
+        }
+        ElasticEconomy economy = vaultManager.getElasticEconomy();
         if (economy.isAbsent())
             Bukkit.getLogger().severe("ElasticEconomy is not present. This is " +
                     "because there is no legacy Economy provider nor a MultiEconomy provider...");
@@ -40,6 +48,7 @@ public class BlobLibEconomyAPI {
      * @return true if a vault permission provider plugin is being used
      */
     public boolean hasVaultPermissionsProvider() {
-        return plugin.getVaultManager().isVaultPermsInstalled();
+        @Nullable VaultManager vaultManager = plugin.getVaultManager();
+        return vaultManager != null && vaultManager.isVaultPermsInstalled();
     }
 }

@@ -1,13 +1,12 @@
 package io.github.anjoismysign.bloblib.inventory;
 
+import io.github.anjoismysign.bloblib.BlobLib;
 import io.github.anjoismysign.bloblib.action.Action;
 import io.github.anjoismysign.bloblib.action.ActionMemo;
 import io.github.anjoismysign.bloblib.action.ActionType;
 import io.github.anjoismysign.bloblib.api.BlobLibActionAPI;
-import io.github.anjoismysign.bloblib.api.BlobLibEconomyAPI;
 import io.github.anjoismysign.bloblib.translatable.TranslatableItem;
-import io.github.anjoismysign.bloblib.vault.multieconomy.ElasticEconomy;
-import net.milkbowl.vault.economy.IdentityEconomy;
+import io.github.anjoismysign.bloblib.vault.VaultManager;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -17,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 public class InventoryButton {
@@ -143,6 +141,7 @@ public class InventoryButton {
      * If the price is 1E-12 or less, it will return true.
      * If the player does not have enough money, it will return false.
      * If the player has enough money, it will withdraw the money and return true.
+     * Without Vault, the player is treated as not having the money.
      * Currently, doesn't support custom currencies since the API for it
      * is still under development.
      *
@@ -153,14 +152,14 @@ public class InventoryButton {
         double price = getHasMoney();
         if (Double.compare(price, 0D) <= 0 && !isMoneyInverted())
             return true;
-        ElasticEconomy elasticEconomy = BlobLibEconomyAPI.getInstance().getElasticEconomy();
-        IdentityEconomy economy = elasticEconomy
-                .map(Optional.ofNullable(getPriceCurrency()));
-        boolean hasAmount = economy.has(player.getUniqueId(), price);
+        @Nullable VaultManager vaultManager = BlobLib.getInstance().getVaultManager();
+        @Nullable String currency = getPriceCurrency();
+        boolean hasAmount = vaultManager != null && vaultManager.has(player.getUniqueId(), price, currency);
         boolean proceed = isMoneyInverted() != hasAmount;
         if (!proceed)
             return false;
-        economy.withdraw(player.getUniqueId(), price);
+        if (vaultManager != null)
+            vaultManager.withdraw(player.getUniqueId(), price, currency);
         return true;
     }
 
