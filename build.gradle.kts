@@ -102,6 +102,8 @@ dependencies {
     // Only to merge its resource pack, from mavenLocal
     compileOnly("io.github.toxicity188:bettermodel-api:3.8.0") { isTransitive = false }
     compileOnly("io.github.toxicity188:bettermodel-bukkit-api:3.8.0") { isTransitive = false }
+    // For LA- items, its armors and to merge its resource pack, from mavenLocal
+    compileOnly("io.github.aceonion:LibreArmors:1.0") { isTransitive = false }
     // Only for their forms: everything else they bring (an older Gson among it) comes from Paper
     compileOnly("org.geysermc.geyser:api:2.12.1-SNAPSHOT") { isTransitive = false }
     compileOnly("org.geysermc.api:base-api:1.0.3") { isTransitive = false }

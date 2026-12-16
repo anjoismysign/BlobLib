@@ -402,7 +402,7 @@ public final class ParserSupport {
         MemoryConfiguration configuration = new MemoryConfiguration();
         configuration.set("Material", material);
         if (!material.startsWith("HEAD-") && !material.startsWith("WM-") && !material.startsWith("IA-")
-                && Material.matchMaterial(material) == null)
+                && !material.startsWith("LA-") && Material.matchMaterial(material) == null)
             throw new ConfigurationFieldException("'" + path + "' is not a valid material: " + material);
         if (Material.getMaterial(material) == null && Material.matchMaterial(material) != null)
             configuration.set("Material", Material.matchMaterial(material).name());

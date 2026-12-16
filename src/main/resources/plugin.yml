@@ -13,6 +13,7 @@ loadbefore:
   - WeaponMechanics
   - ItemsAdder
   - BetterModel
+  - LibreArmors
 authors: [ anjoismysign ]
 commands:
   bloblib:

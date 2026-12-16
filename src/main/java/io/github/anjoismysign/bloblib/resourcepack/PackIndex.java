@@ -40,6 +40,8 @@ import java.util.stream.Stream;
  *     layer by slot. A folder without it is worn by the TranslatableItem whose key
  *     is the folder's name. The equipment asset is named after the folder.</li>
  *     <li>{@code extra/**}: copied into the resource pack as it is.</li>
+ *     <li>{@code armors/<set>.bbmodel}: 3D armor sets LibreArmors builds, each with an
+ *     optional {@code <set>.yml} next to it (see {@link LibreArmorsSupport}).</li>
  * </ul>
  */
 public enum PackIndex {
@@ -135,7 +137,7 @@ public enum PackIndex {
                          @NotNull String namespace,
                          @NotNull Logger logger) {
         try {
-            for (String child : new String[]{"models", "textures", "equipment", "extra"})
+            for (String child : new String[]{"models", "textures", "equipment", "extra", "armors"})
                 Files.createDirectories(directory.resolve(child));
         } catch (IOException exception) {
             logger.severe("Could not create " + directory + ": " + exception.getMessage());

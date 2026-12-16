@@ -21,6 +21,12 @@ Settings:
   # BlobLib reads BetterModel's pack from memory: BetterModel's 'pack-type' can be
   # set to 'none' so it does not write its own copy.
   Merge-BetterModel-Pack: true
+  # If true and LibreArmors is installed, the resource pack LibreArmors generates is
+  # merged into plugins/BlobLib/generated/resourcepack.zip, regenerated each time
+  # LibreArmors rebuilds it. Either way, LibreArmors also builds 3D armor out of the
+  # .bbmodel files in plugins/BlobLib/pack/armors (each with an optional <model>.yml,
+  # see LibreArmors' README), and '/bloblib reload' rebuilds them.
+  Merge-LibreArmors-Pack: true
 Listeners:
   TinyListeners:
     Display-Unriding: false

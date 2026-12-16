@@ -50,8 +50,9 @@ import java.util.zip.ZipOutputStream;
  * without the resource pack still see the vanilla item. Equipment has no such
  * fallback in the client: players without the resource pack see no equipment layer.
  * <p>
- * If BetterModel is enabled, the resource pack it generates is merged in too
- * (see {@link BetterModelSupport}).
+ * If BetterModel or LibreArmors are enabled, the resource packs they generate are
+ * merged in too (see {@link BetterModelSupport} and {@link LibreArmorsSupport}).
+ * LibreArmors' goes last, so its core shaders win.
  */
 public enum ResourcePackGenerator {
     INSTANCE;
@@ -146,9 +147,14 @@ public enum ResourcePackGenerator {
             logger.warning("These equipment folders have no TranslatableItem with the same key: " +
                     String.join(", ", unmatchedEquipment));
 
-        @Nullable ExternalPack external = BlobLibConfigManager.getInstance().isMergeBetterModelPack()
-                ? BetterModelSupport.INSTANCE.pack()
-                : null;
+        BlobLibConfigManager configManager = BlobLibConfigManager.getInstance();
+        List<ExternalPack> external = new ArrayList<>();
+        @Nullable ExternalPack betterModel = BetterModelSupport.INSTANCE.pack();
+        if (betterModel != null && configManager.isMergeBetterModelPack())
+            external.add(betterModel);
+        @Nullable ExternalPack libreArmors = LibreArmorsSupport.INSTANCE.pack();
+        if (libreArmors != null && configManager.isMergeLibreArmorsPack())
+            external.add(libreArmors);
         Path packDirectory = PackIndex.INSTANCE.directory();
         Path output = outputDirectory();
         executor.execute(() -> {
@@ -170,28 +176,30 @@ public enum ResourcePackGenerator {
                         @NotNull Path output,
                         @NotNull List<MappedItem> items,
                         @NotNull PackIndex.Snapshot snapshot,
-                        @Nullable ExternalPack external,
+                        @NotNull List<ExternalPack> external,
                         @NotNull Logger logger,
                         @NotNull Supplier<@Nullable Path> vanillaAssets) throws IOException {
         Path extra = packDirectory.resolve("extra");
         Path textures = packDirectory.resolve("textures");
         Path packPng = packDirectory.resolve("pack.png");
         boolean hasExtra = !files(extra).isEmpty();
-        boolean hasExternal = external != null && !external.files().isEmpty();
+        boolean hasExternal = external.stream().anyMatch(pack -> !pack.files().isEmpty());
         if (items.isEmpty() && snapshot.equipment().isEmpty() && !hasExtra && !hasExternal)
             return new Result(null, null, 0, 0, false);
 
-        @Nullable Path vanilla = items.isEmpty() ? null : vanillaAssets.get();
+        // other plugins' packs may need a recent format (LibreArmors' does), so the real one is read for them too
+        @Nullable Path vanilla = items.isEmpty() && !hasExternal ? null : vanillaAssets.get();
         Map<String, byte[]> entries = new TreeMap<>();
         String namespace = snapshot.namespace();
 
         // extra files go first, then other plugins' packs, so generated files replace them
         for (Path file : files(extra))
             entries.put(zipPath(extra, file), Files.readAllBytes(file));
-        if (hasExternal) {
-            external.files().forEach((path, bytes) -> {
+        for (ExternalPack pack : external) {
+            pack.files().forEach((path, bytes) -> {
                 if (entries.put(path, bytes) != null)
-                    logger.warning("'" + path + "' in plugins/BlobLib/pack/extra is replaced by the one " + external.name() + " generates");
+                    logger.warning("'" + path + "', from plugins/BlobLib/pack/extra or another plugin's resource pack, is replaced by the one " +
+                            pack.name() + " generates");
             });
         }
         if (Files.isRegularFile(packPng))
@@ -335,7 +343,7 @@ public enum ResourcePackGenerator {
 
     @NotNull
     private static byte[] packMcmeta(@Nullable Path vanilla,
-                                     @Nullable ExternalPack external,
+                                     @NotNull List<ExternalPack> external,
                                      @NotNull Logger logger) {
         @Nullable VanillaAssets.PackFormat format = VanillaAssets.packFormat(vanilla);
         if (format == null) {
@@ -353,9 +361,38 @@ public enum ResourcePackGenerator {
         JsonObject root = new JsonObject();
         root.add("pack", pack);
         // overlay directories of other plugins' packs only apply if pack.mcmeta lists them
-        if (external != null && external.overlays() != null)
-            root.add("overlays", external.overlays().deepCopy());
+        @Nullable JsonObject overlays = overlays(external, logger);
+        if (overlays != null)
+            root.add("overlays", overlays);
         return json(root);
+    }
+
+    /**
+     * Merges the 'overlays' sections of other plugins' packs into one, joining their entries.
+     *
+     * @return The merged section, or null if no pack has overlays.
+     */
+    @Nullable
+    private static JsonObject overlays(@NotNull List<ExternalPack> external,
+                                       @NotNull Logger logger) {
+        @Nullable JsonObject merged = null;
+        for (ExternalPack pack : external) {
+            @Nullable JsonElement overlays = pack.overlays();
+            if (overlays == null)
+                continue;
+            if (!overlays.isJsonObject() || !overlays.getAsJsonObject().has("entries")
+                    || !overlays.getAsJsonObject().get("entries").isJsonArray()) {
+                logger.warning("The overlays of " + pack.name() + "'s resource pack are skipped: they have no 'entries' list");
+                continue;
+            }
+            JsonObject copy = overlays.getAsJsonObject().deepCopy();
+            if (merged == null) {
+                merged = copy;
+                continue;
+            }
+            merged.getAsJsonArray("entries").addAll(copy.getAsJsonArray("entries"));
+        }
+        return merged;
     }
 
     private static void put(@NotNull Map<String, byte[]> entries,

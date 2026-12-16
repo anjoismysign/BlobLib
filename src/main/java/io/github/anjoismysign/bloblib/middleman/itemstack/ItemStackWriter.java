@@ -8,6 +8,7 @@ import io.github.anjoismysign.bloblib.middleman.itemsadder.ItemsAdderMiddleman;
 import io.github.anjoismysign.bloblib.middleman.itemstack.component.ComponentParser;
 import io.github.anjoismysign.bloblib.middleman.itemstack.component.ComponentParserRegistry;
 import io.github.anjoismysign.bloblib.middleman.itemstack.component.WriterSupport;
+import io.github.anjoismysign.bloblib.middleman.librearmors.LibreArmorsMiddleman;
 import io.github.anjoismysign.bloblib.weaponmechanics.WeaponMechanicsMiddleman;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
@@ -28,9 +29,10 @@ import java.util.Objects;
  * Writes an ItemStack as an {@code ItemStack} configuration section, the inverse of
  * {@link ItemStackReader#OMNI_STACK}: reading the written section builds the same item.
  * <ul>
- *     <li>A WeaponMechanics weapon is written as {@code Material: WM-<title>} and an
- *     ItemsAdder item as {@code Material: IA-<namespaced id>}. Only {@code Amount} is
- *     written next to them, since their provider builds everything else.</li>
+ *     <li>A WeaponMechanics weapon is written as {@code Material: WM-<title>}, an
+ *     ItemsAdder item as {@code Material: IA-<namespaced id>} and a LibreArmors piece as
+ *     {@code Material: LA-<piece id>}. Only {@code Amount} is written next to them,
+ *     since their provider builds everything else.</li>
  *     <li>A player head whose profile is nothing but a skin URL is written as
  *     {@code Material: HEAD-<url>}. Its other components are written as usual.</li>
  *     <li>Text (display name, item name, lore, book pages, sign lines, attribute
@@ -112,6 +114,11 @@ public final class ItemStackWriter {
         @Nullable String customStackId = ItemsAdderMiddleman.getInstance().customStackId(itemStack);
         if (customStackId != null) {
             writeProvided(itemStack, section, "IA-" + customStackId);
+            return;
+        }
+        @Nullable String pieceId = LibreArmorsMiddleman.getInstance().pieceId(itemStack);
+        if (pieceId != null) {
+            writeProvided(itemStack, section, "LA-" + pieceId);
             return;
         }
 

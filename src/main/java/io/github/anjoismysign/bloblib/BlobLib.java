@@ -39,8 +39,9 @@ import io.github.anjoismysign.bloblib.placeholderapi.WorldGuardPH;
 import io.github.anjoismysign.bloblib.positionable.Positionable;
 import io.github.anjoismysign.bloblib.positionable.PositionableIO;
 import io.github.anjoismysign.bloblib.psa.BukkitPSA;
-import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
 import io.github.anjoismysign.bloblib.resourcepack.BetterModelSupport;
+import io.github.anjoismysign.bloblib.resourcepack.LibreArmorsSupport;
+import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
 import io.github.anjoismysign.bloblib.resourcepack.ResourcePackGenerator;
 import io.github.anjoismysign.bloblib.storage.cache.AssetCache;
 import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
@@ -216,6 +217,7 @@ public class BlobLib extends JavaPlugin {
         reload();
         BlobLibCommand.INSTANCE.initialize();
         BetterModelSupport.INSTANCE.load(this);
+        LibreArmorsSupport.INSTANCE.load(this);
 
         Bukkit.getScheduler().runTask(this, () -> {
             TranslatablePH.getInstance(this);
@@ -286,8 +288,11 @@ public class BlobLib extends JavaPlugin {
         BlobLibReloadEvent reloadEvent = new BlobLibReloadEvent();
         pluginManager.callEvent(reloadEvent);
         // on enable, other plugins load their TranslatableItems after this, so it waits for the first tick
-        if (loaded)
+        if (loaded) {
             buildResourcePack();
+            // LibreArmors builds plugins/BlobLib/pack/armors, and BlobLib merges its pack once it does
+            LibreArmorsSupport.INSTANCE.reload();
+        }
     }
 
     /**

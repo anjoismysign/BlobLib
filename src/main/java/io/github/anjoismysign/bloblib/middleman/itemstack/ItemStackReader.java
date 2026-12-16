@@ -4,6 +4,7 @@ import com.destroystokyo.paper.profile.ProfileProperty;
 import io.github.anjoismysign.bloblib.exception.ConfigurationFieldException;
 import io.github.anjoismysign.bloblib.middleman.itemsadder.ItemsAdderMiddleman;
 import io.github.anjoismysign.bloblib.middleman.itemstack.component.ComponentParserRegistry;
+import io.github.anjoismysign.bloblib.middleman.librearmors.LibreArmorsMiddleman;
 import io.github.anjoismysign.bloblib.weaponmechanics.WeaponInfoDisplay;
 import io.github.anjoismysign.bloblib.weaponmechanics.WeaponMechanicsMiddleman;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
@@ -39,7 +40,10 @@ public class ItemStackReader {
 
     /**
      * Creates an OmniStack.
-     * It supports using multiple item providers. Material and text fields are
+     * It supports using multiple item providers: {@code Material} is a Material name,
+     * {@code HEAD-<texture url>}, {@code WM-<weapon title>} (WeaponMechanics),
+     * {@code IA-<namespaced id>} (ItemsAdder) or {@code LA-<piece id>} (LibreArmors,
+     * such as {@code LA-example_knight_chestplate}). Material and text fields are
      * read here; every data component is read by the parsers registered in
      * {@link ComponentParserRegistry}.
      *
@@ -59,7 +63,8 @@ public class ItemStackReader {
         final Supplier<ItemStack> stackSupplier;
         if (!inputMaterial.startsWith("HEAD-")
                 && !inputMaterial.startsWith("WM-")
-                && !inputMaterial.startsWith("IA-")) {
+                && !inputMaterial.startsWith("IA-")
+                && !inputMaterial.startsWith("LA-")) {
             Material material = Material.getMaterial(inputMaterial);
             if (material == null)
                 throw new ConfigurationFieldException("'" + inputMaterial + "' is not a valid material");
@@ -69,6 +74,9 @@ public class ItemStackReader {
             String url = inputMaterial.substring(5);
             builder.resolvableProfile(resolvableProfile(url));
             stackSupplier = builder::build;
+        } else if (inputMaterial.startsWith("LA-")) {
+            String pieceId = inputMaterial.substring(3);
+            stackSupplier = () -> LibreArmorsMiddleman.getInstance().itemStackOfPiece(pieceId);
         } else if (inputMaterial.startsWith("WM-")) {
             String weaponTitle = inputMaterial.substring(3);
             if (identifier != null) {

@@ -44,6 +44,7 @@ public class BlobLibConfigManager {
     private boolean cacheAssets;
     private String resourcePackNamespace;
     private boolean mergeBetterModelPack;
+    private boolean mergeLibreArmorsPack;
     private TranslatableRarities rarities;
 
     private static final Path CONFIG_PATH = BlobLib.getInstance().getDataFolder().toPath().resolve("config.yml");
@@ -65,6 +66,7 @@ public class BlobLibConfigManager {
         cacheAssets = settingsSection.getBoolean("Cache-Assets", true);
         resourcePackNamespace = settingsSection.getString("Resource-Pack-Namespace", "bloblib");
         mergeBetterModelPack = settingsSection.getBoolean("Merge-BetterModel-Pack", true);
+        mergeLibreArmorsPack = settingsSection.getBoolean("Merge-LibreArmors-Pack", true);
         if (!resourcePackNamespace.matches("[a-z0-9_.\\-]+") || resourcePackNamespace.equals("minecraft")) {
             logger.severe("'Settings.Resource-Pack-Namespace' must be lowercase letters, digits, '_', '-' or '.', " +
                     "and cannot be 'minecraft'. Using 'bloblib' instead \nAt: " + CONFIG_PATH);
@@ -175,6 +177,16 @@ public class BlobLibConfigManager {
      */
     public boolean isMergeBetterModelPack() {
         return mergeBetterModelPack;
+    }
+
+    /**
+     * Whether the resource pack LibreArmors generates, if it is enabled, is merged
+     * into the one BlobLib generates.
+     *
+     * @return 'Settings.Merge-LibreArmors-Pack', true by default
+     */
+    public boolean isMergeLibreArmorsPack() {
+        return mergeLibreArmorsPack;
     }
 
     public TranslatableRarities getRarities() {
