@@ -61,6 +61,14 @@ public enum ResourcePackGenerator {
     // a fixed timestamp keeps the zip, and so its SHA-1, the same while its content is
     private static final long ENTRY_TIME = 315532800000L;
 
+    // items from other plugins (WM-, LA-, ...) may not exist yet on the first tick:
+    // WeaponMechanics, for one, loads its weapons a tick after it enables
+    private static final int WAIT_ATTEMPTS = 30;
+    private static final long WAIT_TICKS = 20L;
+
+    // a newer build makes a build still waiting for items drop out
+    private int generation;
+
     private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "BlobLib-ResourcePack");
         thread.setDaemon(true);
@@ -110,33 +118,57 @@ public enum ResourcePackGenerator {
     /**
      * Builds the resource pack. Must be called from the main thread: the
      * TranslatableItems are read in it, while the files are written asynchronously.
+     * <p>
+     * If the item of a TranslatableItem with a model cannot be built yet, because
+     * it comes from a plugin that is still loading (such as WeaponMechanics), the
+     * build waits for it, retrying every second for up to 30 seconds, before
+     * leaving that model out.
      *
      * @param callback Called in the main thread once the build finishes.
      */
     public void build(@NotNull Consumer<Result> callback) {
+        build(callback, ++generation, 0);
+    }
+
+    private void build(@NotNull Consumer<Result> callback,
+                       int generation,
+                       int attempt) {
+        if (generation != this.generation || !BlobLib.getInstance().isEnabled())
+            return;
         Logger logger = BlobLib.getInstance().getLogger();
         PackIndex.Snapshot snapshot = PackIndex.INSTANCE.snapshot();
         List<MappedItem> items = new ArrayList<>();
         Set<String> unmatched = new TreeSet<>(snapshot.models().keySet());
+        Map<String, String> unbuilt = new TreeMap<>();
         Map<String, TranslatableItem> translatableItems = BlobLib.getInstance().getTranslatableItemManager().getDefault();
         for (Map.Entry<String, Path> entry : snapshot.models().entrySet()) {
             String key = entry.getKey();
             @Nullable TranslatableItem translatableItem = translatableItems.get(key);
             if (translatableItem == null)
                 continue;
+            unmatched.remove(key);
             ItemStack itemStack;
             try {
                 itemStack = translatableItem.get();
             } catch (RuntimeException exception) {
-                logger.warning("Item model '" + key + "' is skipped, its TranslatableItem could not be built: " + exception.getMessage());
-                unmatched.remove(key);
+                unbuilt.put(key, String.valueOf(exception.getMessage()));
                 continue;
             }
-            unmatched.remove(key);
             @Nullable Key itemModel = itemStack.getData(DataComponentTypes.ITEM_MODEL);
             if (itemModel == null)
                 itemModel = itemStack.getType().getKey();
             items.add(new MappedItem(key, entry.getValue(), itemModel));
+        }
+        if (!unbuilt.isEmpty()) {
+            if (attempt < WAIT_ATTEMPTS) {
+                if (attempt == 0)
+                    logger.info("Waiting for the items of " + String.join(", ", unbuilt.keySet()) +
+                            " to be ready before generating the resource pack, they may come from a plugin that is still loading");
+                Bukkit.getScheduler().runTaskLater(BlobLib.getInstance(), () -> build(callback, generation, attempt + 1), WAIT_TICKS);
+                return;
+            }
+            unbuilt.forEach((key, message) -> logger.warning("Item model '" + key + "' is skipped, its TranslatableItem could not be built" +
+                    (attempt > 0 ? " after waiting " + attempt * WAIT_TICKS / 20 + " seconds" : "") + ": " + message));
         }
         if (!unmatched.isEmpty())
             logger.warning("These item models have no TranslatableItem with the same key, so they are not in the resource pack: " +
@@ -167,7 +199,10 @@ public enum ResourcePackGenerator {
             }
             Result finished = result;
             if (BlobLib.getInstance().isEnabled())
-                Bukkit.getScheduler().runTask(BlobLib.getInstance(), () -> callback.accept(finished));
+                Bukkit.getScheduler().runTask(BlobLib.getInstance(), () -> {
+                    ResourcePackServer.INSTANCE.update(finished);
+                    callback.accept(finished);
+                });
         });
     }
 
@@ -437,5 +472,14 @@ public enum ResourcePackGenerator {
             inputStream.transferTo(OutputStream.nullOutputStream());
         }
         return HexFormat.of().formatHex(digest.digest());
+    }
+
+    @NotNull
+    static String sha1(byte @NotNull [] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(bytes));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 }

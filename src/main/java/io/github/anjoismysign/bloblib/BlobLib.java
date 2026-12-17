@@ -43,6 +43,7 @@ import io.github.anjoismysign.bloblib.resourcepack.BetterModelSupport;
 import io.github.anjoismysign.bloblib.resourcepack.LibreArmorsSupport;
 import io.github.anjoismysign.bloblib.resourcepack.PackIndex;
 import io.github.anjoismysign.bloblib.resourcepack.ResourcePackGenerator;
+import io.github.anjoismysign.bloblib.resourcepack.ResourcePackServer;
 import io.github.anjoismysign.bloblib.storage.cache.AssetCache;
 import io.github.anjoismysign.bloblib.storage.centralization.AssetCentralizer;
 import io.github.anjoismysign.bloblib.tag.TagSet;
@@ -245,6 +246,7 @@ public class BlobLib extends JavaPlugin {
      */
     @Override
     public void onDisable() {
+        ResourcePackServer.INSTANCE.stop();
         AssetCache.INSTANCE.flush();
     }
 
@@ -272,6 +274,7 @@ public class BlobLib extends JavaPlugin {
 
         configManager.reload();
         PackIndex.INSTANCE.scan();
+        ResourcePackServer.INSTANCE.reload();
         AssetCentralizer.INSTANCE.reload(configManager.isCentralizeAssets());
         AssetCache.INSTANCE.reload(configManager.isCacheAssets());
         listenerManager.reload();

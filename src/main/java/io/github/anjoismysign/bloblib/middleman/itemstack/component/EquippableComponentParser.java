@@ -25,7 +25,9 @@ import java.util.Locale;
  *     <li>{@code EquipmentSlot} (required): HEAD, CHEST, LEGS, FEET, BODY,
  *     HAND, OFF_HAND or SADDLE. Vanilla names (head, mainhand, offhand...) also work.</li>
  *     <li>{@code EquipSound}, {@code ShearingSound}: sound event ids.</li>
- *     <li>{@code AssetId}: equipment model id ({@code assets/<ns>/equipment/<id>.json}).</li>
+ *     <li>{@code AssetId}: equipment model id ({@code assets/<ns>/equipment/<id>.json}).
+ *     When omitted, an asset the item's provider set (such as a LibreArmors piece's
+ *     3D armor, {@code Material: LA-<piece id>}) is kept.</li>
  *     <li>{@code CameraOverlay}: overlay texture id.</li>
  *     <li>{@code AllowedEntities}: an entity id, a list of entity ids, or an entity
  *     tag ({@code "#minecraft:skeletons"}; a bare tag name still works).</li>
@@ -69,6 +71,8 @@ public final class EquippableComponentParser implements ComponentParser {
         if (equipSound != null)
             equippable.equipSound(equipSound);
         @Nullable Key assetId = ParserSupport.getKey(equippableSection, "AssetId");
+        if (assetId == null)
+            assetId = providedAsset(builder);
         if (assetId != null)
             equippable.assetId(assetId);
         @Nullable RegistryKeySet<EntityType> allowedEntities = allowedEntities(equippableSection);
@@ -86,6 +90,18 @@ public final class EquippableComponentParser implements ComponentParser {
         if (shearingSound != null)
             equippable.shearSound(shearingSound);
         builder.equippable(equippable.build());
+    }
+
+    /**
+     * @return The asset an item provider (LibreArmors, ItemsAdder...) gave the item, or null
+     * if it has none or it is just the one of its material.
+     */
+    @Nullable
+    private static Key providedAsset(@NotNull ItemStackBuilder builder) {
+        if (!builder.isDataOverridden(DataComponentTypes.EQUIPPABLE))
+            return null;
+        @Nullable Equippable provided = builder.getData(DataComponentTypes.EQUIPPABLE);
+        return provided == null ? null : provided.assetId();
     }
 
     @Nullable

@@ -27,6 +27,28 @@ Settings:
   # .bbmodel files in plugins/BlobLib/pack/armors (each with an optional <model>.yml,
   # see LibreArmors' README), and '/bloblib reload' rebuilds them.
   Merge-LibreArmors-Pack: true
+# If Enabled, BlobLib serves plugins/BlobLib/generated/resourcepack.zip itself over
+# HTTP and sends it to every player that joins, so there is no need to host it
+# anywhere nor to set 'resource-pack' and 'resource-pack-sha1' in server.properties
+# (leave those empty). Each time the resource pack is generated again, players online
+# get the new one.
+Resource-Pack-Server:
+  Enabled: false
+  # The TCP port the resource pack is served on. It must be open to players,
+  # same as the Minecraft port (in a firewall, or in the panel of a server host).
+  Port: 8164
+  # The local address to listen on. Empty listens on every address.
+  Bind: ''
+  # The address players download the resource pack from, such as 'play.example.com'
+  # or a public IP. Empty uses the address each player connected to the server with,
+  # which works unless the server is behind a proxy (BungeeCord, Velocity) on
+  # another machine.
+  Host: ''
+  # If true, players that decline the resource pack, or fail to download it, are kicked.
+  Required: false
+  # The message shown when asking players for the resource pack, with '&' color
+  # codes. Empty shows the vanilla message.
+  Prompt: ''
 Listeners:
   TinyListeners:
     Display-Unriding: false

@@ -45,6 +45,12 @@ public class BlobLibConfigManager {
     private String resourcePackNamespace;
     private boolean mergeBetterModelPack;
     private boolean mergeLibreArmorsPack;
+    private boolean serveResourcePack;
+    private int resourcePackServerPort;
+    private String resourcePackServerBind;
+    private String resourcePackServerHost;
+    private boolean resourcePackRequired;
+    private String resourcePackPrompt;
     private TranslatableRarities rarities;
 
     private static final Path CONFIG_PATH = BlobLib.getInstance().getDataFolder().toPath().resolve("config.yml");
@@ -72,6 +78,17 @@ public class BlobLibConfigManager {
                     "and cannot be 'minecraft'. Using 'bloblib' instead \nAt: " + CONFIG_PATH);
             resourcePackNamespace = "bloblib";
         }
+        ConfigurationSection packServerSection = configDecorator.reloadAndGetSection("Resource-Pack-Server");
+        serveResourcePack = packServerSection.getBoolean("Enabled", false);
+        resourcePackServerPort = packServerSection.getInt("Port", 8164);
+        if (resourcePackServerPort < 1 || resourcePackServerPort > 65535) {
+            logger.severe("'Resource-Pack-Server.Port' must be between 1 and 65535. Using 8164 instead \nAt: " + CONFIG_PATH);
+            resourcePackServerPort = 8164;
+        }
+        resourcePackServerBind = packServerSection.getString("Bind", "").trim();
+        resourcePackServerHost = packServerSection.getString("Host", "").trim();
+        resourcePackRequired = packServerSection.getBoolean("Required", false);
+        resourcePackPrompt = packServerSection.getString("Prompt", "");
         ConfigurationSection localeSection = configDecorator.reloadAndGetSection("Locale");
         if (!localeSection.isString("Console")){
             plugin.getLogger().severe("'Locale.Console' must be a String! \nAt: "+CONFIG_PATH);
@@ -187,6 +204,53 @@ public class BlobLibConfigManager {
      */
     public boolean isMergeLibreArmorsPack() {
         return mergeLibreArmorsPack;
+    }
+
+    /**
+     * Whether BlobLib serves its generated resource pack itself and sends it to
+     * every player that joins.
+     *
+     * @return 'Resource-Pack-Server.Enabled', false by default
+     */
+    public boolean isServeResourcePack() {
+        return serveResourcePack;
+    }
+
+    /**
+     * @return 'Resource-Pack-Server.Port', the port the resource pack is served on, 8164 by default
+     */
+    public int getResourcePackServerPort() {
+        return resourcePackServerPort;
+    }
+
+    /**
+     * @return 'Resource-Pack-Server.Bind', the local address the resource pack server
+     * listens on, or empty to listen on every address
+     */
+    public String getResourcePackServerBind() {
+        return resourcePackServerBind;
+    }
+
+    /**
+     * @return 'Resource-Pack-Server.Host', the address players download the resource
+     * pack from, or empty to use the one each player connected with
+     */
+    public String getResourcePackServerHost() {
+        return resourcePackServerHost;
+    }
+
+    /**
+     * @return 'Resource-Pack-Server.Required', whether players that decline the resource pack are kicked
+     */
+    public boolean isResourcePackRequired() {
+        return resourcePackRequired;
+    }
+
+    /**
+     * @return 'Resource-Pack-Server.Prompt', the message shown when asking for the resource pack, or empty
+     */
+    public String getResourcePackPrompt() {
+        return resourcePackPrompt;
     }
 
     public TranslatableRarities getRarities() {

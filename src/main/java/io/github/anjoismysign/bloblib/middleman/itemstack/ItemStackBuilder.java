@@ -153,6 +153,15 @@ public final class ItemStackBuilder {
         return itemStack.getData(type);
     }
 
+    /**
+     * @param type the component type
+     * @return whether the component differs from the default of the item type, such as
+     * when an item provider (LibreArmors, ItemsAdder...) set it
+     */
+    public boolean isDataOverridden(@NotNull DataComponentType type) {
+        return itemStack.isDataOverridden(type);
+    }
+
     public ItemStackBuilder resolvableProfile(@NotNull ResolvableProfile profile) {
         itemStack.setData(DataComponentTypes.PROFILE, profile);
         return this;
