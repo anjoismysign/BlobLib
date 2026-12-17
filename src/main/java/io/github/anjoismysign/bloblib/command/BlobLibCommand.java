@@ -352,6 +352,21 @@ public enum BlobLibCommand {
         }));
     }
 
+    private void view(@NotNull Player player){
+        BlobLibInventoryAPI.getInstance().selector(
+                player,
+                "TranslatableItem",
+                ()-> BlobLibTranslatableAPI.getInstance().getTranslatableItems(player.getLocale()).stream().filter(item->!item.hideFromView()).toList(),
+                translatableItem -> {
+                    ItemStack clone = translatableItem.getClone();
+                    int maxStackSize = clone.getMaxStackSize();
+                    clone.setAmount(maxStackSize);
+                    player.give(clone);
+                    view(player);
+                },
+                TranslatableItem::getClone);
+    }
+
     public void translatableItem(@NotNull Command bloblib) {
         Command command = bloblib.child("translatableitem");
         CommandTarget<TranslatableItem> target = CommandTargetBuilder.fromMap(()-> BlobLibTranslatableAPI.getInstance().getTranslatableItems("en_us")
@@ -367,17 +382,7 @@ public enum BlobLibCommand {
                         .toCommandSender(sender);
                 return;
             }
-            BlobLibInventoryAPI.getInstance().selector(
-                    player,
-                    "TranslatableItem",
-                    ()-> BlobLibTranslatableAPI.getInstance().getTranslatableItems(player.getLocale()).stream().filter(item->!item.hideFromView()).toList(),
-                    translatableItem -> {
-                        ItemStack clone = translatableItem.getClone();
-                        int maxStackSize = clone.getMaxStackSize();
-                        clone.setAmount(maxStackSize);
-                        player.give(clone);
-                    },
-                    TranslatableItem::getClone);
+            view(player);
         });
         Command get = command.child("get");
         get.setParameters(target);
